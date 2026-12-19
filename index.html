@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ketua Pertandingan | BRONZE DIGITAL SCORING</title>
+
+    <!-- Tailwind CSS & Font Awesome CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Montserrat:wght@400;600;700;800;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .font-mono-ms {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* LEMBAR KERJA KETUA PERTANDINGAN */
+        .kp-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .kp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .kp-table th,
+        .kp-table td {
+            border: 1px solid #cbd5e1;
+            padding: 7px 8px;
+        }
+
+        /* Badge Poin Sah, Pending & Tidak Sah */
+        .poin-sah-biru {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid #1d4ed8;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+        }
+
+        .poin-sah-merah {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #dc2626;
+            color: #ffffff;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid #b91c1c;
+            box-shadow: 0 1px 2px rgba(220, 38, 38, 0.25);
+        }
+
+        .poin-pending {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #fef3c7;
+            color: #92400e;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px dashed #f59e0b;
+        }
+
+        .poin-tidak-sah {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #f1f5f9;
+            color: #64748b;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px dashed #94a3b8;
+            text-decoration: line-through;
+            text-decoration-thickness: 2px;
+            text-decoration-color: #dc2626;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background: #ffffff !important;
+                height: auto !important;
+                width: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .kp-scroll-area {
+                overflow: visible !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            .kp-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                border-radius: 0 !important;
+            }
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+            .kp-table {
+                font-size: 9.5px !important;
+            }
+            .kp-table thead {
+                display: table-header-group;
+            }
+            .kp-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .kp-table th,
+            .kp-table td {
+                border-color: #334155 !important;
+                padding: 4px 6px !important;
+            }
+            .avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER KHUSUS KETUA PERTANDINGAN (TANPA MENU LAIN) -->
+    <header class="no-print bg-slate-900 text-white px-3 sm:px-5 py-2.5 shadow-md border-b border-slate-800 flex justify-between items-center gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/40 text-teal-400 flex items-center justify-center shrink-0">
+                <i class="fas fa-user-tie text-base"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="text-xs sm:text-sm font-black uppercase tracking-wider text-white truncate leading-tight">
+                        Ketua Pertandingan
+                    </h1>
+                    <span id="hdr-gelanggang-badge" class="hidden sm:inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30 truncate">Gelanggang 1</span>
+                    <!-- Lampu Status Perangkat Juri -->
+                    <div class="hidden md:flex items-center gap-1.5 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700 text-[9px] font-black">
+                        <span class="inline-flex items-center gap-1"><span id="hdr-lamp-j1" class="w-2 h-2 rounded-full bg-rose-500"></span>J1</span>
+                        <span class="inline-flex items-center gap-1"><span id="hdr-lamp-j2" class="w-2 h-2 rounded-full bg-rose-500"></span>J2</span>
+                        <span class="inline-flex items-center gap-1"><span id="hdr-lamp-j3" class="w-2 h-2 rounded-full bg-rose-500"></span>J3</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span id="conn-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="conn-text" class="text-[9px] font-bold text-slate-300 uppercase tracking-wider truncate">Menghubungkan...</span>
+                    </span>
+                    <span class="text-slate-600 hidden sm:inline">|</span>
+                    <span id="live-clock-ms" class="font-mono-ms text-[10px] font-bold text-teal-300 hidden sm:inline">00:00:00.000</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Tombol Kembali ke Live Realtime -->
+            <button type="button" id="btn-back-live" onclick="switchToLiveMode()" class="hidden bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-[9px] sm:text-[10px] px-2.5 sm:px-3 py-2 rounded-xl shadow-sm transition-all uppercase tracking-wider items-center gap-1.5 cursor-pointer">
+                <i class="fas fa-broadcast-tower"></i>
+                <span class="hidden sm:inline">Live</span>
+            </button>
+
+            <!-- PENGATURAN EVENT / GELANGGANG / PEJABAT TTD -->
+            <button type="button" onclick="openSettingsModal()" title="Pengaturan Kejuaraan & Nama Pejabat TTD" class="bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-black text-xs px-2.5 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                <i class="fas fa-cog text-slate-300"></i>
+                <span class="hidden md:inline text-[9px] sm:text-[10px] uppercase tracking-wider font-black">Pengaturan</span>
+            </button>
+
+            <!-- ICON FOLDER ARSIP -->
+            <button type="button" onclick="openFolderModal()" title="Folder Arsip Tersimpan (Dari Operator / Dewan)" class="group relative bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-400/40 text-amber-200 font-black text-xs px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shadow-inner shrink-0 group-hover:scale-105 transition-transform">
+                    <i class="fas fa-folder-open text-xs"></i>
+                </span>
+                <span class="hidden sm:inline text-[9px] sm:text-[10px] uppercase tracking-wider font-black">Folder</span>
+                <span id="folder-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black leading-none shadow-sm">0</span>
+            </button>
+
+            <!-- TOMBOL CETAK PDF -->
+            <button type="button" onclick="cetakPDF()" class="bg-teal-600 hover:bg-teal-500 active:scale-95 text-white font-black text-[9px] sm:text-[10px] px-3 sm:px-3.5 py-2 rounded-xl shadow-sm transition-all uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
+                <i class="fas fa-print"></i>
+                <span class="hidden sm:inline">CETAK PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- BANNER VAR AKTIF -->
+    <div id="kp-var-banner" class="no-print hidden bg-indigo-900 text-white border-b border-indigo-700 px-4 py-2 text-[10px] font-black uppercase tracking-wider items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 animate-pulse">VAR AKTIF</span>
+            <span id="kp-var-type-label">Monitoring Voting Juri:</span>
+        </div>
+        <div id="kp-var-votes-disp" class="flex items-center gap-2 flex-wrap"></div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI -->
+    <div id="save-toast" class="no-print fixed bottom-4 right-4 z-50 hidden items-center gap-2.5 bg-slate-900 text-white border border-amber-400/50 px-4 py-3 rounded-xl shadow-2xl max-w-sm">
+        <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+            <i class="fas fa-folder-plus text-sm"></i>
+        </div>
+        <div class="min-w-0">
+            <p id="save-toast-title" class="text-[10px] font-black uppercase tracking-wider text-amber-300">Tersimpan ke Folder</p>
+            <p id="save-toast-msg" class="text-[10px] font-semibold text-slate-200 truncate">Data pertandingan disimpan.</p>
+        </div>
+    </div>
+
+    <!-- BANNER MODE ARSIP FOLDER -->
+    <div id="view-mode-banner" class="no-print hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-[9px] sm:text-[10px] font-black text-amber-900 uppercase tracking-wider items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 truncate">
+            <i class="fas fa-folder-open text-amber-600"></i>
+            <span id="view-mode-label" class="truncate">Menampilkan Arsip Tersimpan</span>
+        </div>
+        <button type="button" onclick="switchToLiveMode()" class="text-emerald-700 hover:text-emerald-900 underline font-black shrink-0 cursor-pointer">
+            Kembali ke Live Realtime
+        </button>
+    </div>
+
+    <!-- AREA UTAMA HALAMAN KETUA PERTANDINGAN -->
+    <main class="kp-scroll-area flex-1 overflow-auto p-2.5 sm:p-5 custom-scroll bg-slate-100">
+        <div class="kp-sheet space-y-5">
+
+            <!-- KOP DOKUMEN -->
+            <div class="border-b-2 border-slate-900 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <p id="kp-event-name" class="text-[10px] font-black uppercase tracking-widest text-teal-700">BRONZE DIGITAL SCORING • PANEL TEKNIS</p>
+                    <h2 class="text-base sm:text-xl font-black uppercase tracking-tight text-slate-900">
+                        REKAPITULASI &amp; VERIFIKASI KETUA PERTANDINGAN
+                    </h2>
+                </div>
+                <div class="text-left sm:text-right text-[10px] font-bold text-slate-600 uppercase space-y-0.5">
+                    <div>
+                        <span id="kp-gelanggang-txt" class="text-teal-800 font-black">Gelanggang 1</span> •
+                        Partai: <span id="kp-partai" class="text-slate-900 font-black">---</span> •
+                        Fase: <span id="kp-fase" class="text-slate-900 font-black">---</span> •
+                        Babak: <span id="kp-babak" class="text-slate-900 font-black">-</span>
+                    </div>
+                    <div>Waktu Data: <span id="kp-waktu-ms" class="font-mono-ms text-slate-900 font-black">---</span></div>
+                </div>
+            </div>
+
+            <!-- SECTION I: TABEL BIODATA PESERTA -->
+            <section class="avoid-break">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded bg-slate-900 text-white inline-flex items-center justify-center text-[10px]">I</span>
+                        Biodata Peserta &amp; Ringkasan Pertandingan
+                    </h3>
+                    <span id="kp-match-badge" class="text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">MENUNGGU</span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-300">
+                    <table class="kp-table">
+                        <thead>
+                            <tr>
+                                <th class="bg-slate-100 text-slate-700 text-left w-[22%] font-black uppercase">Keterangan / Biodata</th>
+                                <th class="bg-blue-700 text-white text-center w-[39%] font-black uppercase tracking-wider">
+                                    <i class="fas fa-shield-alt mr-1"></i> Sudut Biru
+                                </th>
+                                <th class="bg-red-700 text-white text-center w-[39%] font-black uppercase tracking-wider">
+                                    <i class="fas fa-shield-alt mr-1"></i> Sudut Merah
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="biodata-table-body">
+                            <!-- Dirender Dinamis -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION II: TABEL TIAP JURI DAN BABAK -->
+            <section class="avoid-break">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded bg-slate-900 text-white inline-flex items-center justify-center text-[10px]">II</span>
+                        Tabel Penilaian Tiap Juri &amp; Babak (Biru vs Merah)
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2 text-[9px] font-bold">
+                        <span class="poin-sah-biru">+P Sah Biru</span>
+                        <span class="poin-sah-merah">+P Sah Merah</span>
+                        <span class="poin-pending no-print">+P Tunggu (&lt;1.5s)</span>
+                        <span class="poin-tidak-sah">+P Tidak Sah (Dicoret)</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-300">
+                    <table class="kp-table text-center">
+                        <thead>
+                            <tr class="bg-slate-800 text-white text-[10px] font-black uppercase">
+                                <th rowspan="2" class="w-[125px] bg-slate-900">Perangkat Juri</th>
+                                <th colspan="2" class="bg-slate-700">Babak 1</th>
+                                <th colspan="2" class="bg-slate-700">Babak 2</th>
+                                <th colspan="2" class="bg-slate-700">Babak 3</th>
+                                <th colspan="2" class="bg-slate-900">Total Input Sah</th>
+                            </tr>
+                            <tr class="text-[9px] font-black uppercase">
+                                <th class="bg-blue-600 text-white">Biru</th>
+                                <th class="bg-red-600 text-white">Merah</th>
+                                <th class="bg-blue-600 text-white">Biru</th>
+                                <th class="bg-red-600 text-white">Merah</th>
+                                <th class="bg-blue-600 text-white">Biru</th>
+                                <th class="bg-red-600 text-white">Merah</th>
+                                <th class="bg-blue-800 text-white">Biru</th>
+                                <th class="bg-red-800 text-white">Merah</th>
+                            </tr>
+                        </thead>
+                        <tbody id="juri-babak-table-body">
+                            <!-- Dirender Dinamis -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION III: REKAP NILAI INPUT JURI -->
+            <section>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded bg-slate-900 text-white inline-flex items-center justify-center text-[10px]">III</span>
+                        Rekap Input Nilai Juri (Detail Timestamp Milidetik)
+                    </h3>
+
+                    <!-- Filter Rekap (No Print) -->
+                    <div class="no-print flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                        <select id="filter-juri" onchange="renderKetuaPage()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-700 outline-none focus:border-teal-600">
+                            <option value="all">Semua Juri</option>
+                            <option value="1">Juri 1</option>
+                            <option value="2">Juri 2</option>
+                            <option value="3">Juri 3</option>
+                        </select>
+                        <select id="filter-babak" onchange="renderKetuaPage()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-700 outline-none focus:border-teal-600">
+                            <option value="all">Semua Babak</option>
+                            <option value="1">Babak 1</option>
+                            <option value="2">Babak 2</option>
+                            <option value="3">Babak 3</option>
+                        </select>
+                        <select id="filter-status" onchange="renderKetuaPage()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-700 outline-none focus:border-teal-600">
+                            <option value="all">Semua Status</option>
+                            <option value="sah">Hanya Poin Sah</option>
+                            <option value="tidak_sah">Hanya Tidak Sah (Dicoret)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Counter Sah vs Tidak Sah -->
+                <div id="rekap-counters" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5 text-center">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                        <div class="text-[9px] font-black uppercase text-slate-500">Total Klik Juri</div>
+                        <div id="cnt-total" class="text-sm font-black text-slate-900">0</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-2">
+                        <div class="text-[9px] font-black uppercase text-blue-700">Input Sah Biru (Juri)</div>
+                        <div id="cnt-sah-biru" class="text-sm font-black text-blue-700">0</div>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-2">
+                        <div class="text-[9px] font-black uppercase text-red-700">Input Sah Merah (Juri)</div>
+                        <div id="cnt-sah-merah" class="text-sm font-black text-red-700">0</div>
+                    </div>
+                    <div class="bg-slate-100 border border-slate-300 rounded-lg p-2">
+                        <div class="text-[9px] font-black uppercase text-slate-600">Tidak Sah (Dicoret)</div>
+                        <div id="cnt-tidak-sah" class="text-sm font-black text-rose-600 line-through">0</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-300">
+                    <table class="kp-table">
+                        <thead>
+                            <tr class="bg-slate-800 text-white text-[10px] font-black uppercase text-center">
+                                <th class="w-10">No</th>
+                                <th class="w-44">Timestamp (Milidetik)</th>
+                                <th class="w-20">Babak</th>
+                                <th class="w-20">Juri</th>
+                                <th class="bg-blue-700 text-white">Nilai Sudut Biru</th>
+                                <th class="bg-red-700 text-white">Nilai Sudut Merah</th>
+                                <th class="w-40">Keterangan / Validasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rekap-juri-logs-body">
+                            <!-- Dirender Dinamis -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION IV: LOG PELANGGARAN, SANKSI, JATUHAN & KOREKSI DEWAN -->
+            <section class="avoid-break">
+                <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2 mb-2">
+                    <span class="w-5 h-5 rounded bg-slate-900 text-white inline-flex items-center justify-center text-[10px]">IV</span>
+                    Catatan Pelanggaran / Sanksi, Jatuhan &amp; Koreksi Dewan
+                </h3>
+                <div class="overflow-x-auto rounded-xl border border-slate-300">
+                    <table class="kp-table text-center">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 text-[10px] font-black uppercase">
+                                <th class="w-44">Timestamp (Milidetik)</th>
+                                <th class="w-20">Babak</th>
+                                <th class="w-28">Sudut</th>
+                                <th>Jenis Pelanggaran / Sanksi / Jatuhan / Koreksi</th>
+                                <th class="w-24">Poin / Sanksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="penalty-logs-body">
+                            <!-- Dirender Dinamis -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION V: CATATAN VERIFIKASI RESMI KETUA PERTANDINGAN -->
+            <section class="avoid-break">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded bg-slate-900 text-white inline-flex items-center justify-center text-[10px]">V</span>
+                        Catatan Verifikasi Resmi Ketua Pertandingan
+                    </h3>
+                    <span id="kp-note-status" class="no-print text-[9px] font-bold text-slate-400 uppercase">Tersimpan Otomatis</span>
+                </div>
+                <textarea id="kp-official-note" oninput="onOfficialNoteInput()" rows="2" placeholder="Tuliskan catatan resmi ketua pertandingan (misal: hasil verifikasi video, alasan diskualifikasi/protes, kondisi atlet, dll)..." class="no-print w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 transition"></textarea>
+                <div id="kp-official-note-print" class="print-only border border-slate-400 rounded-lg p-2.5 text-[10px] font-semibold text-slate-900 min-h-[42px] whitespace-pre-wrap"></div>
+            </section>
+
+            <!-- TANDA TANGAN PENGESAHAN -->
+            <div class="avoid-break pt-6 grid grid-cols-2 gap-8 text-center text-[10px] font-bold uppercase text-slate-800">
+                <div class="max-w-[240px] mx-auto w-full">
+                    <p>Sekretaris Pertandingan</p>
+                    <div class="h-14"></div>
+                    <div id="ttd-sekretaris" class="border-t border-slate-900 pt-1">(...........................................)</div>
+                </div>
+                <div class="max-w-[240px] mx-auto w-full">
+                    <p>Ketua Pertandingan</p>
+                    <div class="h-14"></div>
+                    <div id="ttd-ketua" class="border-t border-slate-900 pt-1">(...........................................)</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL PENGATURAN KEJUARAAN & PEJABAT -->
+    <div id="settings-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4">
+        <div onclick="closeSettingsModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-[2px]"></div>
+        <div class="relative bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden z-10">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center">
+                        <i class="fas fa-cog text-teal-400 text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xs font-black uppercase tracking-wider">Pengaturan Kejuaraan</h2>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase">Identitas Dokumen &amp; Tanda Tangan PDF</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3 text-xs">
+                <div>
+                    <label class="block text-[10px] font-black uppercase text-slate-600 mb-1">Nama Kejuaraan / Header Kop</label>
+                    <input type="text" id="set-event-name" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 outline-none focus:border-teal-600" placeholder="BRONZE DIGITAL SCORING • PANEL TEKNIS">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black uppercase text-slate-600 mb-1">Nomor / Nama Gelanggang</label>
+                    <input type="text" id="set-gelanggang" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 outline-none focus:border-teal-600" placeholder="Gelanggang 1">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black uppercase text-slate-600 mb-1">Nama Ketua Pertandingan (Untuk TTD PDF)</label>
+                    <input type="text" id="set-nama-ketua" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 outline-none focus:border-teal-600" placeholder="Kosongkan jika ingin diisi manual">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black uppercase text-slate-600 mb-1">Nama Sekretaris Pertandingan (Untuk TTD PDF)</label>
+                    <input type="text" id="set-nama-sekretaris" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-slate-800 outline-none focus:border-teal-600" placeholder="Kosongkan jika ingin diisi manual">
+                </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" onclick="closeSettingsModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-black uppercase cursor-pointer">Batal</button>
+                <button type="button" onclick="saveSettingsModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-black uppercase cursor-pointer">
+                    <i class="fas fa-save mr-1"></i> Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FOLDER ARSIP KETUA PERTANDINGAN -->
+    <div id="folder-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4">
+        <div onclick="closeFolderModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-[2px]"></div>
+        <div class="relative bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden z-10">
+            <!-- Header Modal -->
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+                        <i class="fas fa-folder-open text-amber-400 text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider truncate">Folder Arsip Ketua Pertandingan</h2>
+                        <p class="text-[8px] sm:text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">Otomatis Tersimpan Saat Operator / Dewan Klik Simpan / Finish</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFolderModal()" aria-label="Tutup Folder" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer border border-slate-700 shrink-0">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Search Bar & Actions -->
+            <div class="p-2.5 sm:p-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-2 shrink-0">
+                <div class="relative flex-1 min-w-0">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="folder-search" oninput="onSearchFolder()" placeholder="Cari partai, nama atlet, kontingen, kelas..." class="w-full bg-white border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-teal-500">
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="exportFolderCSV()" class="px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[9px] font-black uppercase tracking-wider transition cursor-pointer">
+                        <i class="fas fa-file-csv mr-1"></i> Export CSV
+                    </button>
+                    <button type="button" onclick="clearAllFolder()" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[9px] font-black uppercase tracking-wider transition cursor-pointer">
+                        <i class="fas fa-trash-alt mr-1"></i> Kosongkan
+                    </button>
+                </div>
+            </div>
+
+            <!-- List Arsip -->
+            <div id="folder-list-body" class="flex-1 overflow-y-auto custom-scroll p-2.5 sm:p-4 bg-slate-50 space-y-2.5">
+                <!-- Dirender Dinamis -->
+            </div>
+
+            <!-- Pagination -->
+            <div id="folder-pagination" class="hidden px-3 py-2 bg-slate-100 border-t border-slate-200 flex-wrap items-center justify-between gap-2 shrink-0">
+                <span id="folder-page-info" class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    Menampilkan 1-10 dari 0
+                </span>
+                <div id="folder-page-buttons" class="flex items-center gap-1 flex-wrap"></div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-2.5 sm:p-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="switchToLiveMode(); closeFolderModal();" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider transition cursor-pointer">
+                    <i class="fas fa-broadcast-tower mr-1"></i> Kembali ke Live Realtime
+                </button>
+                <button type="button" onclick="closeFolderModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT FIREBASE, SINKRON OPERATOR + JURI + DEWAN, AUTO-FOLDER & RENDER KETUA -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+      apiKey: "AIzaSyBQ8GOcVjY1rzSLp57urgs5TF7wMdJc6-4",
+      authDomain: "bronze-digital-scoring-72185.firebaseapp.com",
+      databaseURL: "https://bronze-digital-scoring-72185-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bronze-digital-scoring-72185",
+      storageBucket: "bronze-digital-scoring-72185.firebasestorage.app",
+      messagingSenderId: "247597693885",
+      appId: "1:247597693885:web:f7c8aaed3c01a8178a30d4"
+    };
+
+        // Dukungan Multi-Gelanggang (?gel=A / ?gel=B) sinkron 100% dengan Operator, Dewan & Panel Juri
+        const urlParams = new URLSearchParams(window.location.search);
+        const matCode = (urlParams.get('gel') || '').trim().toUpperCase();
+        const MAT_SUFFIX = matCode ? `_${matCode}` : '';
+
+        const DB_ROOT_PATH = `pencak_scoring_state${MAT_SUFFIX}`;
+        const FOLDER_KETUA_PATH = `pencak_ketua_folder${MAT_SUFFIX}`;
+        const FOLDER_LAPORAN_PATH = `pencak_laporan_folder${MAT_SUFFIX}`;
+        const JURI_LOGS_PATH = `pencak_juri_logs${MAT_SUFFIX}`;
+
+        const HIT_WINDOW_MS = 1500;
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        const connectedRef = ref(database, '.info/connected');
+        const serverOffsetRef = ref(database, '.info/serverTimeOffset');
+        const dbRef = ref(database, DB_ROOT_PATH);
+        const folderKetuaRef = ref(database, FOLDER_KETUA_PATH);
+        const folderLaporanRef = ref(database, FOLDER_LAPORAN_PATH);
+        const juriLogsDbRef = ref(database, JURI_LOGS_PATH);
+
+        const LOCAL_ARCHIVE_KEY = `2cahaya_ketua_folder_v1${MAT_SUFFIX}`;
+        const LOCAL_LIVE_LOGS_KEY = `2cahaya_ketua_live_logs_v1${MAT_SUFFIX}`;
+        const LOCAL_DEWAN_CORR_KEY = `2cahaya_ketua_dewan_corr_v1${MAT_SUFFIX}`;
+        const LOCAL_PEN_TS_KEY = `2cahaya_ketua_pen_ts_v1${MAT_SUFFIX}`;
+        const LOCAL_CACHE_KEY = `2cahaya_ketua_match_cache_v1${MAT_SUFFIX}`;
+        const LOCAL_NOTES_KEY = `2cahaya_ketua_notes_v1${MAT_SUFFIX}`;
+        const LOCAL_SETTINGS_KEY = `2cahaya_ketua_settings_v1${MAT_SUFFIX}`;
+        const LOCAL_DELETED_KEY = `2cahaya_ketua_deleted_v1${MAT_SUFFIX}`;
+        const FOLDER_PAGE_SIZE = 10;
+
+        const EMPTY_CORNER = () => ({
+            juri: { j1: [0,0,0], j2: [0,0,0], j3: [0,0,0] },
+            history: { j1: [[],[],[]], j2: [[],[],[]], j3: [[],[],[]] },
+            penHistory: [],
+            jatHistory: [],
+            jat: 0,
+            pukulanFreq: 0,
+            tendanganFreq: 0,
+            dis: false,
+            ud: false,
+            wmp: false
+        });
+
+        const EMPTY_STATE = {
+            idx: 0,
+            bertandingIdx: -1,
+            babak: 1,
+            round: 1,
+            matches: [],
+            merah: EMPTY_CORNER(),
+            biru: EMPTY_CORNER()
+        };
+
+        window.state = structuredClone(EMPTY_STATE);
+        let prevSnapshotState = null;
+        let isFirebaseConnected = false;
+        let serverTimeOffset = 0;
+        let externalJuriLogs = [];
+        let liveDeltaLogsByMatch = loadLocalJSON(LOCAL_LIVE_LOGS_KEY, {});
+        let dewanCorrectionsByMatch = loadLocalJSON(LOCAL_DEWAN_CORR_KEY, {});
+        let penTimestampMap = loadLocalJSON(LOCAL_PEN_TS_KEY, {});
+        let savedReports = loadLocalJSON(LOCAL_ARCHIVE_KEY, {});
+        let liveMatchCache = loadLocalJSON(LOCAL_CACHE_KEY, {});
+        let officialNotesByMatch = loadLocalJSON(LOCAL_NOTES_KEY, {});
+        let deletedKeys = loadLocalJSON(LOCAL_DELETED_KEY, {});
+        let tournamentSettings = loadLocalJSON(LOCAL_SETTINGS_KEY, {
+            eventName: 'BRONZE DIGITAL SCORING • PANEL TEKNIS',
+            gelanggang: matCode ? `Gelanggang ${matCode}` : 'Gelanggang 1',
+            namaKetua: '',
+            namaSekretaris: ''
+        });
+
+        let selectedArchiveKey = null;
+        let currentActiveMatchKey = null;
+        let currentFolderPage = 1;
+        let lastSaveTriggerSignature = null;
+        let toastTimer = null;
+        let noteSaveTimer = null;
+        let pendingRefreshTimer = null;
+
+        function serverNow() {
+            return Date.now() + serverTimeOffset;
+        }
+
+        function startMillisecondClock() {
+            const clockEl = document.getElementById('live-clock-ms');
+            if (!clockEl) return;
+            setInterval(() => {
+                clockEl.innerText = formatTimeOnlyMs(serverNow());
+            }, 47);
+        }
+        startMillisecondClock();
+
+        function loadLocalJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function saveLocalJSON(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+            } catch (e) {
+                console.warn('LocalStorage penuh / tidak tersedia:', e);
+            }
+        }
+
+        function pruneMatchScopedMap(mapObj, maxEntries = 40) {
+            const keys = Object.keys(mapObj || {});
+            if (keys.length <= maxEntries) return mapObj;
+            const trimmed = {};
+            keys.slice(-maxEntries).forEach(k => { trimmed[k] = mapObj[k]; });
+            return trimmed;
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function toArr(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) return val;
+            if (typeof val === 'object') {
+                return Object.keys(val)
+                    .sort((a, b) => Number(a) - Number(b))
+                    .map(k => val[k])
+                    .filter(item => item !== undefined && item !== null);
+            }
+            return [];
+        }
+
+        function toEntriesSafe(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) {
+                return val
+                    .map((item, idx) => [String(idx), item])
+                    .filter(([, item]) => item !== undefined && item !== null);
+            }
+            if (typeof val === 'object') {
+                return Object.keys(val)
+                    .sort((a, b) => Number(a) - Number(b))
+                    .map(k => [k, val[k]])
+                    .filter(([, item]) => item !== undefined && item !== null);
+            }
+            return [];
+        }
+
+        function getActiveIdx(st) {
+            const bIdxNum = Number(st?.bertandingIdx);
+            if (st?.bertandingIdx !== null && st?.bertandingIdx !== undefined && st?.bertandingIdx !== '' && !isNaN(bIdxNum) && bIdxNum >= 0) {
+                return bIdxNum;
+            }
+            return Number(st?.idx) || 0;
+        }
+
+        function getMatchAt(matchesRaw, index) {
+            if (!matchesRaw) return null;
+            if (Array.isArray(matchesRaw)) return matchesRaw[index] || null;
+            if (typeof matchesRaw === 'object') return matchesRaw[index] || matchesRaw[String(index)] || null;
+            return null;
+        }
+
+        function getMatchEntries(matchesRaw) {
+            if (!matchesRaw) return [];
+            if (Array.isArray(matchesRaw)) {
+                return matchesRaw.map((mb, idx) => ({ idx, mb })).filter(x => x.mb);
+            }
+            if (typeof matchesRaw === 'object') {
+                return Object.entries(matchesRaw)
+                    .map(([k, mb]) => ({ idx: Number(k), mb }))
+                    .filter(x => !isNaN(x.idx) && x.mb)
+                    .sort((a, b) => a.idx - b.idx);
+            }
+            return [];
+        }
+
+        function formatTimestampMs(tsInput) {
+            if (!tsInput && tsInput !== 0) return '---';
+            let d;
+            if (typeof tsInput === 'number') {
+                d = new Date(tsInput);
+            } else if (/^\d+$/.test(String(tsInput).trim())) {
+                d = new Date(Number(tsInput));
+            } else {
+                const parsed = new Date(tsInput);
+                if (!isNaN(parsed.getTime())) {
+                    d = parsed;
+                } else {
+                    return String(tsInput);
+                }
+            }
+            if (isNaN(d.getTime())) return '---';
+
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            const ms = String(d.getMilliseconds()).padStart(3, '0');
+            return `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss}.${ms}`;
+        }
+
+        function formatTimeOnlyMs(tsInput) {
+            const d = new Date(Number(tsInput) || Date.now());
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            const ms = String(d.getMilliseconds()).padStart(3, '0');
+            return `${hh}:${min}:${ss}.${ms}`;
+        }
+
+        function cloneCorner(c) {
+            const src = c || {};
+            const normHistory = { j1: [[], [], []], j2: [[], [], []], j3: [[], [], []] };
+            ['j1', 'j2', 'j3'].forEach(jk => {
+                const srcJ = src.history?.[jk];
+                for (let r = 0; r < 3; r++) {
+                    const rawR = srcJ ? (Array.isArray(srcJ) ? srcJ[r] : (srcJ[r] ?? srcJ[String(r)])) : null;
+                    normHistory[jk][r] = toArr(rawR).filter(Boolean).map(item => {
+                        return (typeof item === 'object' && item !== null) ? { ...item } : item;
+                    });
+                }
+            });
+
+            return {
+                juri: {
+                    j1: [Number(toArr(src.juri?.j1)[0]) || 0, Number(toArr(src.juri?.j1)[1]) || 0, Number(toArr(src.juri?.j1)[2]) || 0],
+                    j2: [Number(toArr(src.juri?.j2)[0]) || 0, Number(toArr(src.juri?.j2)[1]) || 0, Number(toArr(src.juri?.j2)[2]) || 0],
+                    j3: [Number(toArr(src.juri?.j3)[0]) || 0, Number(toArr(src.juri?.j3)[1]) || 0, Number(toArr(src.juri?.j3)[2]) || 0]
+                },
+                history: normHistory,
+                penHistory: toArr(src.penHistory).filter(Boolean).map(p => ({ ...p })),
+                jatHistory: toArr(src.jatHistory).filter(Boolean).map(j => (typeof j === 'object' ? { ...j } : { round: j })),
+                logs: toArr(src.logs || src.juriLogs || src.poinHistory).filter(Boolean).map(l => ({ ...l })),
+                jat: Number(src.jat) || 0,
+                pukulanFreq: Number(src.pukulanFreq) || 0,
+                tendanganFreq: Number(src.tendanganFreq) || 0,
+                dis: Boolean(src.dis),
+                ud: Boolean(src.ud),
+                wmp: Boolean(src.wmp)
+            };
+        }
+
+        function hasHistoryItems(c) {
+            if (!c || !c.history) return false;
+            return ['j1', 'j2', 'j3'].some(jk => {
+                const srcJ = c.history[jk];
+                if (!srcJ) return false;
+                for (let r = 0; r < 3; r++) {
+                    const rawR = Array.isArray(srcJ) ? srcJ[r] : (srcJ[r] ?? srcJ[String(r)]);
+                    if (toArr(rawR).length > 0) return true;
+                }
+                return false;
+            });
+        }
+
+        function cornerSignature(c) {
+            const norm = cloneCorner(c);
+            return JSON.stringify({
+                juri: norm.juri,
+                history: norm.history,
+                penHistory: norm.penHistory,
+                jatHistory: norm.jatHistory,
+                jat: norm.jat,
+                pukulanFreq: norm.pukulanFreq,
+                tendanganFreq: norm.tendanganFreq,
+                dis: norm.dis,
+                ud: norm.ud,
+                wmp: norm.wmp
+            });
+        }
+
+        function hasCornerActivity(c) {
+            if (!c) return false;
+            const jSum = ['j1', 'j2', 'j3'].reduce((acc, jk) => acc + toArr(c.juri?.[jk]).reduce((a, b) => a + (Number(b) || 0), 0), 0);
+            return jSum !== 0 || hasHistoryItems(c) || (Number(c.jat) || 0) !== 0 || toArr(c.penHistory).length > 0 || toArr(c.jatHistory).length > 0 || (Number(c.pukulanFreq) || 0) !== 0 || (Number(c.tendanganFreq) || 0) !== 0 || Boolean(c.dis) || Boolean(c.ud) || Boolean(c.wmp);
+        }
+
+        function makeSafeKey(str) {
+            const cleaned = String(str || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48);
+            return cleaned || 'EMPTY';
+        }
+
+        function buildArchiveKey(mb) {
+            return `P${Number(mb?.p) || 0}_${makeSafeKey(mb?.b)}_${makeSafeKey(mb?.m)}`;
+        }
+
+        function setConnectionStatus(statusMode, text) {
+            const dot = document.getElementById('conn-dot');
+            const label = document.getElementById('conn-text');
+            if (dot) {
+                if (statusMode === 'online') {
+                    dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                } else if (statusMode === 'offline') {
+                    dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-500';
+                } else {
+                    dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+                }
+            }
+            if (label) label.innerText = text;
+        }
+
+        function showSaveToast(msg, title = 'Tersimpan ke Folder') {
+            const toast = document.getElementById('save-toast');
+            const titleEl = document.getElementById('save-toast-title');
+            const msgEl = document.getElementById('save-toast-msg');
+            if (!toast || !msgEl) return;
+            if (titleEl) titleEl.innerText = title;
+            msgEl.innerText = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3800);
+        }
+
+        function calculateTotalFromCorner(sc, matchDisFlag = false) {
+            if (!sc || sc.dis || sc.ud || sc.wmp || matchDisFlag) return 0;
+
+            const j1 = toArr(sc.juri?.j1);
+            const j2 = toArr(sc.juri?.j2);
+            const j3 = toArr(sc.juri?.j3);
+
+            const j1T = j1.reduce((a, b) => a + (Number(b) || 0), 0);
+            const j2T = j2.reduce((a, b) => a + (Number(b) || 0), 0);
+            const j3T = j3.reduce((a, b) => a + (Number(b) || 0), 0);
+
+            const sorted = [j1T, j2T, j3T].sort((a, b) => a - b);
+            const tot = sorted[1] || 0;
+
+            const pMap = { binaan1: 0, binaan2: 0, teguran1: 1, teguran2: 2, peringatan1: 5, peringatan2: 10 };
+            let tp = 0;
+            toArr(sc.penHistory).forEach(i => {
+                tp += (pMap[i?.type] || 0);
+            });
+
+            return tot + (Number(sc.jat) || 0) - tp;
+        }
+
+        function getScoreStatusText(sc, numericScore, matchDisFlag = false) {
+            if (!sc) return String(numericScore);
+            if (sc.dis || matchDisFlag) return `${numericScore} (DISKUALIFIKASI)`;
+            if (sc.ud) return `${numericScore} (UNDUR DIRI)`;
+            if (sc.wmp) return `${numericScore} (WMP)`;
+            return String(numericScore);
+        }
+
+        // ======================================================
+        // PARSER LOGS DARI PANEL JURI (history) & LOG LAINNYA
+        // ======================================================
+        function isLogLeafObject(obj) {
+            if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+            return (
+                'poin' in obj || 'nilai' in obj || 'points' in obj || 'val' in obj || 'score' in obj ||
+                'sudut' in obj || 'corner' in obj || 'juri' in obj || 'judge' in obj || 'juriId' in obj ||
+                ('v' in obj && 't' in obj)
+            );
+        }
+
+        function flattenExternalLogs(rawVal) {
+            const out = [];
+            if (!rawVal || typeof rawVal !== 'object') return out;
+
+            const walk = (node, parentKey = null, depth = 0) => {
+                if (!node || typeof node !== 'object' || depth > 4) return;
+                if (isLogLeafObject(node)) {
+                    out.push(parentKey && !node.matchKey ? { ...node, _parentMatchKey: parentKey } : node);
+                    return;
+                }
+                const entries = Array.isArray(node)
+                    ? node.map((v, i) => [String(i), v])
+                    : Object.entries(node);
+                entries.forEach(([k, v]) => {
+                    if (v && typeof v === 'object') {
+                        walk(v, depth === 0 ? k : parentKey, depth + 1);
+                    }
+                });
+            };
+
+            walk(rawVal, null, 0);
+            return out;
+        }
+
+        function parseJuriNum(val) {
+            if (typeof val === 'number') return val;
+            const s = String(val || '').toLowerCase();
+            if (s.includes('1')) return 1;
+            if (s.includes('2')) return 2;
+            if (s.includes('3')) return 3;
+            return 1;
+        }
+
+        function parseSudut(val, fallback) {
+            const s = String(val || fallback || '').toLowerCase();
+            if (s.includes('biru') || s === 'b' || s === 'blue') return 'biru';
+            if (s.includes('merah') || s === 'm' || s === 'red') return 'merah';
+            return fallback || 'biru';
+        }
+
+        function parseSahStatus(item) {
+            if (!item || typeof item !== 'object') return true;
+            if (item.dicoret === true || item.batal === true || item.void === true || item.canceled === true || item.rejected === true) return false;
+            if (typeof item.s === 'boolean') return item.s;
+            if (typeof item.sah === 'boolean') return item.sah;
+            if (typeof item.valid === 'boolean') return item.valid;
+            if (typeof item.isValid === 'boolean') return item.isValid;
+            if (typeof item.verified === 'boolean') return item.verified;
+            const st = String(item.status || item.ket || item.keterangan || '').toLowerCase();
+            if (st.includes('tidak') || st.includes('batal') || st.includes('invalid') || st.includes('coret') || st.includes('tolak') || st.includes('hangus')) {
+                return false;
+            }
+            if (st.includes('sah') || st.includes('valid') || st.includes('ok')) {
+                return true;
+            }
+            return true;
+        }
+
+        function normalizeRawLogItem(item, defaultSudut = null, isLiveMode = false) {
+            if (!item || typeof item !== 'object') return null;
+            const sudut = parseSudut(item.sudut || item.corner || item.s_corner || item.team, defaultSudut);
+            const juri = parseJuriNum(item.juri || item.j || item.judge || item.juriId);
+            const babak = Number(item.babak || item.round || item.r || 1) || 1;
+            const poin = Number(item.poin ?? item.v ?? item.nilai ?? item.points ?? item.val ?? item.score ?? 1) || 1;
+            const rawSah = parseSahStatus(item);
+            const tsRaw = item.ts || item.t || item.timestamp || item.timeMs || item.time || item.waktu || item.createdAt || Date.now();
+            const numTs = typeof tsRaw === 'number' ? tsRaw : (Number(tsRaw) || new Date(tsRaw).getTime() || Date.now());
+
+            const elapsed = serverNow() - numTs;
+            const isPending = Boolean(isLiveMode && !rawSah && elapsed >= -500 && elapsed < HIT_WINDOW_MS);
+
+            let teknik = item.teknik || item.type || item.jenis || '';
+            if (!teknik) {
+                if (poin === 1) teknik = 'Pukulan';
+                else if (poin === 2) teknik = 'Tendangan';
+                else if (poin === 3) teknik = 'Jatuhan';
+                else teknik = 'Nilai';
+            }
+
+            return {
+                id: item.id || `${numTs}_${juri}_${babak}_${sudut}_${poin}`,
+                ts: numTs,
+                babak,
+                juri,
+                sudut,
+                poin,
+                teknik: String(teknik).toUpperCase(),
+                sah: rawSah,
+                pending: isPending,
+                note: item.note || item.keterangan || (rawSah ? 'POIN SAH' : (isPending ? 'MENUNGGU KONFIRMASI (<1.5s)' : 'TIDAK SAH / DICORET'))
+            };
+        }
+
+        function extractPanelJuriHistoryLogs(stateObj, isLiveMode = false) {
+            const items = [];
+            ['biru', 'merah'].forEach(sd => {
+                const histObj = stateObj?.[sd]?.history;
+                if (!histObj) return;
+                ['j1', 'j2', 'j3'].forEach((jk, jIdx) => {
+                    const juriNum = jIdx + 1;
+                    const jHist = histObj[jk];
+                    if (!jHist) return;
+                    for (let r = 0; r < 3; r++) {
+                        const rawRound = Array.isArray(jHist) ? jHist[r] : (jHist[r] ?? jHist[String(r)]);
+                        toEntriesSafe(rawRound).forEach(([origKey, entry]) => {
+                            if (entry && typeof entry === 'object') {
+                                items.push(normalizeRawLogItem({
+                                    id: `jhist_${sd}_${jk}_r${r}_${origKey}_${entry.t || ''}`,
+                                    sudut: sd,
+                                    juri: juriNum,
+                                    babak: r + 1,
+                                    v: entry.v,
+                                    t: entry.t,
+                                    s: Boolean(entry.s)
+                                }, sd, isLiveMode));
+                            } else if (typeof entry === 'number') {
+                                items.push(normalizeRawLogItem({
+                                    id: `jhist_num_${sd}_${jk}_r${r}_${origKey}`,
+                                    sudut: sd,
+                                    juri: juriNum,
+                                    babak: r + 1,
+                                    v: entry,
+                                    t: Date.now(),
+                                    s: true
+                                }, sd, isLiveMode));
+                            }
+                        });
+                    }
+                });
+            });
+            return items.filter(Boolean);
+        }
+
+        function hasExplicitLogsForState(stateObj, matchKey, externalList = [], mb = null) {
+            if (!stateObj) return false;
+            if (hasHistoryItems(stateObj.biru) || hasHistoryItems(stateObj.merah)) return true;
+
+            const stateArrays = [
+                stateObj.juriLogs, stateObj.logs, stateObj.poinLogs, stateObj.pointLogs,
+                stateObj.nilaiLogs, stateObj.ketuaLogs, stateObj.verifikasiLogs,
+                stateObj.riwayatNilai, stateObj.history,
+                stateObj.biru?.logs, stateObj.biru?.juriLogs, stateObj.biru?.poinLogs, stateObj.biru?.poinHistory, stateObj.biru?.nilaiLogs,
+                stateObj.merah?.logs, stateObj.merah?.juriLogs, stateObj.merah?.poinLogs, stateObj.merah?.poinHistory, stateObj.merah?.nilaiLogs
+            ];
+            if (stateArrays.some(arr => toArr(arr).length > 0)) return true;
+
+            return toArr(externalList).some(x => {
+                if (!x) return false;
+                if (x.matchKey && x.matchKey === matchKey) return true;
+                if (x._parentMatchKey && x._parentMatchKey === matchKey) return true;
+                if (mb?.p && x.partai && Number(x.partai) === Number(mb.p)) return true;
+                return false;
+            });
+        }
+
+        function collectNormalizedLogs(stateObj, matchKey, externalList = [], mb = null, isLiveMode = false) {
+            const combined = [];
+            const seen = new Set();
+
+            const pushNorm = (norm) => {
+                if (!norm) return;
+                if (seen.has(norm.id)) return;
+                seen.add(norm.id);
+                combined.push(norm);
+            };
+
+            extractPanelJuriHistoryLogs(stateObj, isLiveMode).forEach(pushNorm);
+
+            const stateLogArrays = [
+                stateObj?.juriLogs,
+                stateObj?.logs,
+                stateObj?.poinLogs,
+                stateObj?.pointLogs,
+                stateObj?.nilaiLogs,
+                stateObj?.ketuaLogs,
+                stateObj?.verifikasiLogs,
+                stateObj?.riwayatNilai,
+                stateObj?.history
+            ];
+            stateLogArrays.forEach(arr => toArr(arr).forEach(x => pushNorm(normalizeRawLogItem(x, null, isLiveMode))));
+
+            ['biru', 'merah'].forEach(sd => {
+                const c = stateObj?.[sd];
+                if (!c) return;
+                [c.logs, c.juriLogs, c.poinLogs, c.poinHistory, c.nilaiLogs].forEach(arr => {
+                    toArr(arr).forEach(x => pushNorm(normalizeRawLogItem(x, sd, isLiveMode)));
+                });
+            });
+
+            toArr(externalList).forEach(x => {
+                if (!x) return;
+                const matchesByKey = !x.matchKey || x.matchKey === matchKey;
+                const matchesByParent = !x._parentMatchKey || x._parentMatchKey === matchKey;
+                const matchesByPartai = mb?.p && x.partai ? Number(x.partai) === Number(mb.p) : true;
+                if ((x.matchKey && matchesByKey) || (x._parentMatchKey && matchesByParent) || (!x.matchKey && !x._parentMatchKey && matchesByPartai)) {
+                    pushNorm(normalizeRawLogItem(x, null, isLiveMode));
+                }
+            });
+
+            if (combined.length === 0 && matchKey && liveDeltaLogsByMatch[matchKey]) {
+                toArr(liveDeltaLogsByMatch[matchKey]).forEach(x => pushNorm(normalizeRawLogItem(x, null, false)));
+            }
+
+            combined.sort((a, b) => a.ts - b.ts || a.juri - b.juri);
+            return combined;
+        }
+
+        function getCornerMedianAtRound(cornerObj, roundIdx) {
+            const vals = ['j1', 'j2', 'j3'].map(jk => Number(toArr(cornerObj?.juri?.[jk])[roundIdx]) || 0);
+            vals.sort((a, b) => a - b);
+            return vals[1] || 0;
+        }
+
+        function getConfirmedHistorySignatureCount(cornerObj, roundIdx) {
+            if (!cornerObj?.history) return 0;
+            let count = 0;
+            ['j1', 'j2', 'j3'].forEach(jk => {
+                const jHist = cornerObj.history[jk];
+                const rawR = jHist ? (Array.isArray(jHist) ? jHist[roundIdx] : (jHist[roundIdx] ?? jHist[String(roundIdx)])) : null;
+                toArr(rawR).forEach(entry => {
+                    if (entry && typeof entry === 'object' && entry.s === true) count++;
+                });
+            });
+            return count;
+        }
+
+        function trackLiveDelta(prevState, nextState) {
+            if (!prevState || !nextState) return;
+
+            const activeIdx = getActiveIdx(nextState);
+            const mb = getMatchAt(nextState.matches, activeIdx);
+            if (!mb) return;
+
+            const matchKey = buildArchiveKey(mb);
+            const prevIdx = getActiveIdx(prevState);
+            if (prevIdx !== activeIdx) return;
+
+            const nowMs = serverNow();
+
+            // Rekam timestamp milidetik untuk pelanggaran & jatuhan, serta hapus jika di-toggle OFF / dianulir Dewan
+            const nextPenMap = { ...(penTimestampMap[matchKey] || {}) };
+            const activeKeysNow = new Set();
+
+            ['biru', 'merah'].forEach(sd => {
+                const penArr = toArr(nextState[sd]?.penHistory).filter(Boolean);
+                penArr.forEach((p, i) => {
+                    const pk = `${sd}_pen_${i}_${p.round ?? ''}_${p.type ?? ''}`;
+                    activeKeysNow.add(pk);
+                    if (!p.ts && !p.timestamp && !nextPenMap[pk]) {
+                        nextPenMap[pk] = nowMs + i;
+                    }
+                });
+                const jatArr = toArr(nextState[sd]?.jatHistory).filter(Boolean);
+                jatArr.forEach((jItem, i) => {
+                    const rVal = typeof jItem === 'object' ? (jItem.round ?? '') : jItem;
+                    const jk = `${sd}_jat_${i}_${rVal}`;
+                    activeKeysNow.add(jk);
+                    if (!(typeof jItem === 'object' && (jItem.ts || jItem.timestamp)) && !nextPenMap[jk]) {
+                        nextPenMap[jk] = nowMs + i;
+                    }
+                });
+            });
+
+            Object.keys(nextPenMap).forEach(k => {
+                if (!activeKeysNow.has(k)) delete nextPenMap[k];
+            });
+            penTimestampMap[matchKey] = nextPenMap;
+            penTimestampMap = pruneMatchScopedMap(penTimestampMap, 40);
+            saveLocalJSON(LOCAL_PEN_TS_KEY, penTimestampMap);
+
+            // Deteksi reset total pertandingan
+            const prevHadActivity = hasCornerActivity(prevState.biru) || hasCornerActivity(prevState.merah);
+            const nextHasActivity = hasCornerActivity(nextState.biru) || hasCornerActivity(nextState.merah);
+            if (prevHadActivity && !nextHasActivity) {
+                liveDeltaLogsByMatch[matchKey] = [];
+                dewanCorrectionsByMatch[matchKey] = [];
+                delete penTimestampMap[matchKey];
+                saveLocalJSON(LOCAL_LIVE_LOGS_KEY, liveDeltaLogsByMatch);
+                saveLocalJSON(LOCAL_DEWAN_CORR_KEY, dewanCorrectionsByMatch);
+                saveLocalJSON(LOCAL_PEN_TS_KEY, penTimestampMap);
+                return;
+            }
+
+            // Deteksi koreksi manual Dewan (+1/+2/-1/-2) ketika juri array berubah tanpa perubahan history Panel Juri
+            const hasJuriHist = hasHistoryItems(nextState.biru) || hasHistoryItems(nextState.merah);
+            if (hasJuriHist) {
+                let corrChanged = false;
+                if (!dewanCorrectionsByMatch[matchKey]) dewanCorrectionsByMatch[matchKey] = [];
+                ['biru', 'merah'].forEach(sd => {
+                    for (let r = 0; r < 3; r++) {
+                        const prevMed = getCornerMedianAtRound(prevState[sd], r);
+                        const nextMed = getCornerMedianAtRound(nextState[sd], r);
+                        const deltaScore = nextMed - prevMed;
+                        if (deltaScore !== 0) {
+                            const prevConfCnt = getConfirmedHistorySignatureCount(prevState[sd], r);
+                            const nextConfCnt = getConfirmedHistorySignatureCount(nextState[sd], r);
+                            // Jika jumlah klik sah di history Panel Juri tidak berubah, berarti perubahan berasal dari tombol koreksi Dewan!
+                            if (prevConfCnt === nextConfCnt) {
+                                dewanCorrectionsByMatch[matchKey].push({
+                                    ts: nowMs,
+                                    round: r + 1,
+                                    sudut: sd,
+                                    delta: deltaScore,
+                                    label: deltaScore > 0 ? 'TAMBAH POIN MANUAL (DEWAN)' : 'KOREKSI / KURANGI POIN (DEWAN)'
+                                });
+                                corrChanged = true;
+                            }
+                        }
+                    }
+                });
+                if (corrChanged) {
+                    dewanCorrectionsByMatch = pruneMatchScopedMap(dewanCorrectionsByMatch, 40);
+                    saveLocalJSON(LOCAL_DEWAN_CORR_KEY, dewanCorrectionsByMatch);
+                }
+            }
+
+            if (hasExplicitLogsForState(nextState, matchKey, externalJuriLogs, mb)) return;
+
+            if (!liveDeltaLogsByMatch[matchKey]) liveDeltaLogsByMatch[matchKey] = [];
+            let logChanged = false;
+            let seqOffset = 0;
+
+            ['biru', 'merah'].forEach(sd => {
+                ['j1', 'j2', 'j3'].forEach((jk, jIdx) => {
+                    const prevArr = toArr(prevState[sd]?.juri?.[jk]);
+                    const nextArr = toArr(nextState[sd]?.juri?.[jk]);
+                    for (let r = 0; r < 3; r++) {
+                        const pVal = Number(prevArr[r]) || 0;
+                        const nVal = Number(nextArr[r]) || 0;
+                        const diff = nVal - pVal;
+                        if (diff > 0) {
+                            const teknik = diff === 1 ? 'PUKULAN' : (diff === 2 ? 'TENDANGAN' : (diff === 3 ? 'JATUHAN' : 'POIN'));
+                            const tsUnique = nowMs + (seqOffset++);
+                            liveDeltaLogsByMatch[matchKey].push({
+                                id: `live_${tsUnique}_${sd}_${jk}_r${r + 1}_${diff}`,
+                                ts: tsUnique,
+                                babak: r + 1,
+                                juri: jIdx + 1,
+                                sudut: sd,
+                                poin: diff,
+                                teknik,
+                                sah: true,
+                                note: 'POIN SAH (INPUT SISTEM)'
+                            });
+                            logChanged = true;
+                        } else if (diff < 0) {
+                            let remainingToCancel = Math.abs(diff);
+                            const targetArr = liveDeltaLogsByMatch[matchKey];
+                            for (let k = targetArr.length - 1; k >= 0 && remainingToCancel > 0; k--) {
+                                if (targetArr[k].sudut === sd && targetArr[k].juri === (jIdx + 1) && targetArr[k].babak === (r + 1) && targetArr[k].sah && targetArr[k].poin === remainingToCancel) {
+                                    targetArr[k].sah = false;
+                                    targetArr[k].note = 'TIDAK SAH / DICORET (KOREKSI)';
+                                    remainingToCancel = 0;
+                                    logChanged = true;
+                                }
+                            }
+                            for (let k = targetArr.length - 1; k >= 0 && remainingToCancel > 0; k--) {
+                                if (targetArr[k].sudut === sd && targetArr[k].juri === (jIdx + 1) && targetArr[k].babak === (r + 1) && targetArr[k].sah) {
+                                    targetArr[k].sah = false;
+                                    targetArr[k].note = 'TIDAK SAH / DICORET (KOREKSI)';
+                                    remainingToCancel -= (Number(targetArr[k].poin) || 1);
+                                    logChanged = true;
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+            if (logChanged) {
+                liveDeltaLogsByMatch = pruneMatchScopedMap(liveDeltaLogsByMatch, 40);
+                saveLocalJSON(LOCAL_LIVE_LOGS_KEY, liveDeltaLogsByMatch);
+            }
+        }
+
+        // ======================================================
+        // AUTO-SAVE KE FOLDER SAAT OPERATOR / DEWAN KLIK SIMPAN / FINISH
+        // ======================================================
+        function processAutoFolderArchive(stateObj) {
+            if (!stateObj) return;
+            const matchEntries = getMatchEntries(stateObj.matches);
+            const activeIdx = getActiveIdx(stateObj);
+
+            const activeMatch = getMatchAt(stateObj.matches, activeIdx);
+            if (activeMatch && (activeMatch.b || activeMatch.m)) {
+                const liveB = cloneCorner(stateObj.biru);
+                const liveM = cloneCorner(stateObj.merah);
+                if (activeMatch.status !== 'selesai' || hasCornerActivity(liveB) || hasCornerActivity(liveM)) {
+                    liveMatchCache[String(activeIdx)] = {
+                        p: activeMatch.p,
+                        b: activeMatch.b || '',
+                        m: activeMatch.m || '',
+                        biru: liveB,
+                        merah: liveM,
+                        updatedAt: serverNow()
+                    };
+                    liveMatchCache = pruneMatchScopedMap(liveMatchCache, 40);
+                    saveLocalJSON(LOCAL_CACHE_KEY, liveMatchCache);
+                }
+            }
+
+            const explicitSaveSig = stateObj.lastSavedAt || stateObj.savedAt || stateObj.simpanAt || stateObj.simpanKetua || stateObj.saveTrigger || null;
+            const hasExplicitSaveClick = explicitSaveSig && explicitSaveSig !== lastSaveTriggerSignature;
+            if (explicitSaveSig) lastSaveTriggerSignature = explicitSaveSig;
+
+            let archiveUpdated = false;
+            let lastSavedLabel = '';
+
+            matchEntries.forEach(({ idx, mb }) => {
+                if (!mb || (!mb.b && !mb.m)) return;
+                if (mb.b === 'BYE' || mb.m === 'BYE') return;
+
+                const isMatchSavedOrFinished =
+                    mb.status === 'selesai' ||
+                    mb.saved === true ||
+                    mb.simpan === true ||
+                    Boolean(mb.savedAt) ||
+                    (hasExplicitSaveClick && idx === activeIdx);
+
+                if (!isMatchSavedOrFinished) return;
+
+                const archiveKey = buildArchiveKey(mb);
+                const existing = savedReports[archiveKey];
+
+                if (deletedKeys[archiveKey] && !hasExplicitSaveClick) return;
+
+                let detailBiru = null;
+                let detailMerah = null;
+                let hasDetail = false;
+
+                if (idx === activeIdx && (hasCornerActivity(stateObj.biru) || hasCornerActivity(stateObj.merah) || !existing?.hasDetail)) {
+                    detailBiru = cloneCorner(stateObj.biru);
+                    detailMerah = cloneCorner(stateObj.merah);
+                    hasDetail = hasCornerActivity(detailBiru) || hasCornerActivity(detailMerah);
+                } else if (liveMatchCache[String(idx)] && liveMatchCache[String(idx)].b === mb.b && liveMatchCache[String(idx)].m === mb.m) {
+                    const cached = liveMatchCache[String(idx)];
+                    detailBiru = cloneCorner(cached.biru);
+                    detailMerah = cloneCorner(cached.merah);
+                    hasDetail = hasCornerActivity(detailBiru) || hasCornerActivity(detailMerah);
+                } else if (existing?.hasDetail) {
+                    detailBiru = cloneCorner(existing.biru);
+                    detailMerah = cloneCorner(existing.merah);
+                    hasDetail = true;
+                } else {
+                    detailBiru = cloneCorner(null);
+                    detailMerah = cloneCorner(null);
+                    hasDetail = false;
+                }
+
+                if (mb.disB) detailBiru.dis = true;
+                if (mb.disM) detailMerah.dis = true;
+
+                const matchLogs = (idx === activeIdx)
+                    ? collectNormalizedLogs(stateObj, archiveKey, externalJuriLogs, mb, false)
+                    : (toArr(existing?.logs).length > 0 ? toArr(existing.logs) : collectNormalizedLogs({ biru: detailBiru, merah: detailMerah }, archiveKey, externalJuriLogs, mb, false));
+
+                const nextDewanCorrs = dewanCorrectionsByMatch[archiveKey] || toArr(existing?.dewanCorrections);
+                const nextTotalB = Number(mb.totalB ?? calculateTotalFromCorner(detailBiru, mb.disB)) || 0;
+                const nextTotalM = Number(mb.totalM ?? calculateTotalFromCorner(detailMerah, mb.disM)) || 0;
+                const nextWinnerSide = mb.winnerSide || '';
+                const nextNote = officialNotesByMatch[archiveKey] ?? existing?.catatanKetua ?? '';
+
+                if (existing && existing.hasDetail && !hasDetail) return;
+
+                if (existing &&
+                    Number(existing.match?.totalB || 0) === nextTotalB &&
+                    Number(existing.match?.totalM || 0) === nextTotalM &&
+                    (existing.match?.winnerSide || '') === nextWinnerSide &&
+                    (existing.match?.winner || '') === (mb.winner || '') &&
+                    Boolean(existing.match?.disB) === Boolean(mb.disB) &&
+                    Boolean(existing.match?.disM) === Boolean(mb.disM) &&
+                    Boolean(existing.hasDetail) === Boolean(hasDetail) &&
+                    (existing.catatanKetua || '') === nextNote &&
+                    toArr(existing.logs).length === matchLogs.length &&
+                    toArr(existing.dewanCorrections).length === nextDewanCorrs.length &&
+                    cornerSignature(existing.biru) === cornerSignature(detailBiru) &&
+                    cornerSignature(existing.merah) === cornerSignature(detailMerah)) {
+                    return;
+                }
+
+                const nowTs = serverNow();
+                const entry = {
+                    key: archiveKey,
+                    savedAt: existing?.savedAt || nowTs,
+                    updatedAt: nowTs,
+                    hasDetail,
+                    savedBy: mb.savedBy || stateObj.savedBy || 'Operator / Dewan',
+                    catatanKetua: nextNote,
+                    match: {
+                        p: mb.p || idx + 1,
+                        cat: mb.cat || '-',
+                        kelas: mb.kelas || '-',
+                        gender: mb.gender || '-',
+                        fase: mb.fase || '-',
+                        b: mb.b || '---',
+                        kb: mb.kb || '---',
+                        beratB: mb.beratB || '',
+                        statusB: mb.statusB || '',
+                        disB: Boolean(mb.disB || detailBiru.dis),
+                        m: mb.m || '---',
+                        km: mb.km || '---',
+                        beratM: mb.beratM || '',
+                        statusM: mb.statusM || '',
+                        disM: Boolean(mb.disM || detailMerah.dis),
+                        status: mb.status || 'selesai',
+                        totalB: nextTotalB,
+                        totalM: nextTotalM,
+                        winner: mb.winner || '',
+                        winnerSide: nextWinnerSide,
+                        winReason: mb.winReason || mb.alasan || mb.winnerMethod || ''
+                    },
+                    biru: detailBiru,
+                    merah: detailMerah,
+                    logs: matchLogs,
+                    dewanCorrections: nextDewanCorrs
+                };
+
+                if (deletedKeys[archiveKey]) {
+                    delete deletedKeys[archiveKey];
+                    saveLocalJSON(LOCAL_DELETED_KEY, deletedKeys);
+                }
+
+                const isNewEntry = !existing;
+                savedReports[archiveKey] = entry;
+                archiveUpdated = true;
+                lastSavedLabel = `Partai ${entry.match.p} (${entry.match.b} vs ${entry.match.m})`;
+
+                set(ref(database, `${FOLDER_KETUA_PATH}/${archiveKey}`), entry).catch(() => {});
+                set(ref(database, `${FOLDER_LAPORAN_PATH}/${archiveKey}`), entry).catch(() => {});
+
+                if (isNewEntry || hasExplicitSaveClick) {
+                    showSaveToast(lastSavedLabel);
+                }
+            });
+
+            if (archiveUpdated) {
+                saveLocalJSON(LOCAL_ARCHIVE_KEY, savedReports);
+                updateFolderBadge();
+                if (!document.getElementById('folder-modal').classList.contains('hidden')) {
+                    renderFolderList();
+                }
+            }
+        }
+
+        function updateFolderBadge() {
+            const badge = document.getElementById('folder-count-badge');
+            if (badge) badge.innerText = Object.keys(savedReports).length;
+        }
+
+        function applySettingsToDOM() {
+            const evEl = document.getElementById('kp-event-name');
+            const gelEl = document.getElementById('kp-gelanggang-txt');
+            const hdrGelEl = document.getElementById('hdr-gelanggang-badge');
+            const ttdKetua = document.getElementById('ttd-ketua');
+            const ttdSek = document.getElementById('ttd-sekretaris');
+
+            if (evEl) evEl.innerText = tournamentSettings.eventName || 'BRONZE DIGITAL SCORING • PANEL TEKNIS';
+            const gelText = tournamentSettings.gelanggang || (matCode ? `Gelanggang ${matCode}` : 'Gelanggang 1');
+            if (gelEl) gelEl.innerText = gelText;
+            if (hdrGelEl) hdrGelEl.innerText = gelText;
+
+            if (ttdKetua) {
+                ttdKetua.innerText = tournamentSettings.namaKetua?.trim()
+                    ? tournamentSettings.namaKetua.trim().toUpperCase()
+                    : '(...........................................)';
+            }
+            if (ttdSek) {
+                ttdSek.innerText = tournamentSettings.namaSekretaris?.trim()
+                    ? tournamentSettings.namaSekretaris.trim().toUpperCase()
+                    : '(...........................................)';
+            }
+        }
+
+        function updateJuriStatusAndVarUI(currentState) {
+            const jStatus = currentState?.juriStatus || {};
+            ['j1', 'j2', 'j3'].forEach(jk => {
+                const el = document.getElementById(`hdr-lamp-${jk}`);
+                if (el) {
+                    el.className = jStatus[jk]
+                        ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
+                        : 'w-2 h-2 rounded-full bg-rose-500';
+                }
+            });
+
+            const varBanner = document.getElementById('kp-var-banner');
+            const varTypeEl = document.getElementById('kp-var-type-label');
+            const varVotesEl = document.getElementById('kp-var-votes-disp');
+            if (varBanner && varVotesEl) {
+                if (!selectedArchiveKey && currentState?.var?.active) {
+                    if (varTypeEl) {
+                        const vType = currentState.var.type ? ` (${currentState.var.type})` : '';
+                        varTypeEl.innerText = `Monitoring Voting VAR${vType}:`;
+                    }
+                    const votes = currentState.var.votes || {};
+                    const badgeVote = (jLabel, v) => {
+                        if (!v) return `<span class="px-2 py-0.5 rounded bg-indigo-800 text-indigo-300 border border-indigo-600">${jLabel}: MENUNGGU</span>`;
+                        const color = v === 'biru' ? 'bg-blue-600 text-white' : (v === 'merah' ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-950');
+                        const txt = v === 'kuning' ? 'INVALID' : v.toUpperCase();
+                        return `<span class="px-2 py-0.5 rounded ${color}">${jLabel}: ${txt}</span>`;
+                    };
+                    varVotesEl.innerHTML = badgeVote('J1', votes.j1) + badgeVote('J2', votes.j2) + badgeVote('J3', votes.j3);
+                    varBanner.classList.remove('hidden');
+                    varBanner.classList.add('flex');
+                } else {
+                    varBanner.classList.add('hidden');
+                    varBanner.classList.remove('flex');
+                }
+            }
+        }
+
+        // ======================================================
+        // RENDER HALAMAN KETUA PERTANDINGAN
+        // ======================================================
+        window.renderKetuaPage = function() {
+            applySettingsToDOM();
+
+            clearTimeout(pendingRefreshTimer);
+            pendingRefreshTimer = null;
+
+            const banner = document.getElementById('view-mode-banner');
+            const bannerLabel = document.getElementById('view-mode-label');
+            const btnBackLive = document.getElementById('btn-back-live');
+
+            let mb = {};
+            let sB = EMPTY_CORNER();
+            let sM = EMPTY_CORNER();
+            let overrideTotalB = null;
+            let overrideTotalM = null;
+            let waktuMs = serverNow();
+            let logs = [];
+            let dewanCorrs = [];
+            let activeBabakDisplay = '-';
+            let activeMatchKey = null;
+            const isLiveMode = !selectedArchiveKey;
+
+            updateJuriStatusAndVarUI(window.state);
+
+            if (selectedArchiveKey && savedReports[selectedArchiveKey]) {
+                const arch = savedReports[selectedArchiveKey];
+                mb = arch.match || {};
+                sB = cloneCorner(arch.biru);
+                sM = cloneCorner(arch.merah);
+                if (!arch.hasDetail) {
+                    overrideTotalB = mb.totalB;
+                    overrideTotalM = mb.totalM;
+                }
+                waktuMs = arch.savedAt || Date.now();
+                activeBabakDisplay = mb.status === 'selesai' ? 'Selesai' : '1-3';
+                activeMatchKey = selectedArchiveKey;
+                logs = toArr(arch.logs).length > 0
+                    ? toArr(arch.logs).map(x => normalizeRawLogItem(x, null, false)).filter(Boolean)
+                    : collectNormalizedLogs({ biru: sB, merah: sM }, selectedArchiveKey, [], mb, false);
+                dewanCorrs = toArr(arch.dewanCorrections);
+
+                if (banner && bannerLabel) {
+                    banner.classList.remove('hidden');
+                    banner.classList.add('flex');
+                    bannerLabel.innerText = `Arsip Tersimpan: Partai ${mb.p || '-'} (${mb.b || '-'} vs ${mb.m || '-'}) • Disimpan: ${formatTimestampMs(waktuMs)}`;
+                }
+                if (btnBackLive) {
+                    btnBackLive.classList.remove('hidden');
+                    btnBackLive.classList.add('flex');
+                }
+            } else {
+                selectedArchiveKey = null;
+                const currentState = window.state || EMPTY_STATE;
+                const activeIdx = getActiveIdx(currentState);
+                const firstEntry = getMatchEntries(currentState.matches)[0]?.mb || {};
+
+                mb = getMatchAt(currentState.matches, activeIdx) || firstEntry || {};
+                sB = cloneCorner(currentState.biru);
+                sM = cloneCorner(currentState.merah);
+                waktuMs = serverNow();
+                activeBabakDisplay = mb.status === 'selesai' ? 'Selesai' : String(currentState.babak || currentState.round || 1);
+                activeMatchKey = (mb.b || mb.m) ? buildArchiveKey(mb) : null;
+                logs = collectNormalizedLogs(currentState, activeMatchKey, externalJuriLogs, mb, true);
+                dewanCorrs = activeMatchKey ? toArr(dewanCorrectionsByMatch[activeMatchKey]) : [];
+
+                if (banner) {
+                    banner.classList.add('hidden');
+                    banner.classList.remove('flex');
+                }
+                if (btnBackLive) {
+                    btnBackLive.classList.add('hidden');
+                    btnBackLive.classList.remove('flex');
+                }
+            }
+
+            if (isLiveMode) {
+                const pendingItems = logs.filter(l => l.pending);
+                if (pendingItems.length > 0) {
+                    const now = serverNow();
+                    const nextExpireMs = Math.min(...pendingItems.map(l => Math.max(80, (l.ts + HIT_WINDOW_MS) - now + 60)));
+                    pendingRefreshTimer = setTimeout(() => {
+                        window.renderKetuaPage();
+                    }, nextExpireMs);
+                }
+            }
+
+            currentActiveMatchKey = activeMatchKey;
+
+            const noteInput = document.getElementById('kp-official-note');
+            const printEl = document.getElementById('kp-official-note-print');
+            const savedNoteVal = activeMatchKey
+                ? (officialNotesByMatch[activeMatchKey] ?? savedReports[activeMatchKey]?.catatanKetua ?? '')
+                : '';
+            if (noteInput && document.activeElement !== noteInput) {
+                noteInput.value = savedNoteVal;
+            }
+            if (printEl) {
+                printEl.innerText = (noteInput ? noteInput.value : savedNoteVal) || '-';
+            }
+
+            document.getElementById('kp-partai').innerText = mb.p || '---';
+            document.getElementById('kp-fase').innerText = mb.fase || '---';
+            document.getElementById('kp-babak').innerText = activeBabakDisplay;
+            document.getElementById('kp-waktu-ms').innerText = formatTimestampMs(waktuMs);
+
+            const matchBadge = document.getElementById('kp-match-badge');
+            if (matchBadge) {
+                if (mb.status === 'selesai') {
+                    matchBadge.className = 'text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    matchBadge.innerText = mb.winReason ? `SELESAI • ${mb.winReason}` : (mb.winner ? `SELESAI • ${mb.winner}` : 'PERTANDINGAN SELESAI');
+                } else if (mb.b || mb.m) {
+                    matchBadge.className = 'text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                    matchBadge.innerText = `BERLANGSUNG • BABAK ${activeBabakDisplay}`;
+                } else {
+                    matchBadge.className = 'text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                    matchBadge.innerText = 'MENUNGGU PARTAI';
+                }
+            }
+
+            // 1. RENDER TABEL BIODATA PESERTA
+            const isDisB = Boolean(sB.dis || mb.disB);
+            const isDisM = Boolean(sM.dis || mb.disM);
+
+            const tb = (overrideTotalB !== null && overrideTotalB !== undefined) ? overrideTotalB : calculateTotalFromCorner(sB, isDisB);
+            const tm = (overrideTotalM !== null && overrideTotalM !== undefined) ? overrideTotalM : calculateTotalFromCorner(sM, isDisM);
+
+            const winB = mb.status === 'selesai' && mb.winnerSide === 'biru';
+            const winM = mb.status === 'selesai' && mb.winnerSide === 'merah';
+            const isTieDewan = mb.status === 'selesai' && mb.winnerSide === 'tie';
+            const isNoneWin = mb.status === 'selesai' && mb.winnerSide === 'none';
+
+            const penB = toArr(sB.penHistory);
+            const penM = toArr(sM.penHistory);
+
+            const statusB = winB ? '<span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-black text-[9px]">★ PEMENANG</span>'
+                : (isDisB ? '<span class="bg-rose-600 text-white px-2 py-0.5 rounded font-black text-[9px]">DISKUALIFIKASI</span>'
+                : (sB.ud ? '<span class="bg-slate-600 text-white px-2 py-0.5 rounded font-black text-[9px]">UNDUR DIRI</span>'
+                : (sB.wmp ? '<span class="bg-slate-600 text-white px-2 py-0.5 rounded font-black text-[9px]">WMP</span>'
+                : (isTieDewan ? '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded font-black text-[9px]">KEPUTUSAN DEWAN</span>'
+                : (isNoneWin ? '<span class="bg-rose-600 text-white px-2 py-0.5 rounded font-black text-[9px]">GUGUR</span>'
+                : (mb.status === 'selesai' ? 'SELESAI' : 'AKTIF / BERTANDING'))))));
+
+            const statusM = winM ? '<span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-black text-[9px]">★ PEMENANG</span>'
+                : (isDisM ? '<span class="bg-rose-600 text-white px-2 py-0.5 rounded font-black text-[9px]">DISKUALIFIKASI</span>'
+                : (sM.ud ? '<span class="bg-slate-600 text-white px-2 py-0.5 rounded font-black text-[9px]">UNDUR DIRI</span>'
+                : (sM.wmp ? '<span class="bg-slate-600 text-white px-2 py-0.5 rounded font-black text-[9px]">WMP</span>'
+                : (isTieDewan ? '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded font-black text-[9px]">KEPUTUSAN DEWAN</span>'
+                : (isNoneWin ? '<span class="bg-rose-600 text-white px-2 py-0.5 rounded font-black text-[9px]">GUGUR</span>'
+                : (mb.status === 'selesai' ? 'SELESAI' : 'AKTIF / BERTANDING'))))));
+
+            const formatTimbang = (statusTb, beratTb) => {
+                const br = beratTb ? `${escapeHTML(beratTb)} Kg` : '-';
+                if (statusTb === 'SAH') return `<span class="text-emerald-700 font-black">SAH (${br})</span>`;
+                if (statusTb === 'TIDAK SAH') return `<span class="text-rose-600 font-black">GAGAL / TIDAK SAH (${br})</span>`;
+                return `<span class="text-slate-600 font-bold">BELUM TB (${br})</span>`;
+            };
+
+            const kelasGolongan = [mb.cat, mb.kelas, mb.gender].filter(Boolean).join(' • ') || '---';
+
+            document.getElementById('biodata-table-body').innerHTML = `
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Nama Atlet</td>
+                    <td class="bg-blue-50/70 text-blue-950 font-black text-xs sm:text-sm uppercase text-center">${escapeHTML(mb.b || '---')}</td>
+                    <td class="bg-red-50/70 text-red-950 font-black text-xs sm:text-sm uppercase text-center">${escapeHTML(mb.m || '---')}</td>
+                </tr>
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Kontingen / Perguruan</td>
+                    <td class="bg-blue-50/40 text-blue-900 font-bold uppercase text-center">${escapeHTML(mb.kb || '---')}</td>
+                    <td class="bg-red-50/40 text-red-900 font-bold uppercase text-center">${escapeHTML(mb.km || '---')}</td>
+                </tr>
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Timbang Badan (BB)</td>
+                    <td class="bg-blue-50/30 text-center uppercase">${formatTimbang(mb.statusB, mb.beratB)}</td>
+                    <td class="bg-red-50/30 text-center uppercase">${formatTimbang(mb.statusM, mb.beratM)}</td>
+                </tr>
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Kategori / Kelas / Golongan</td>
+                    <td colspan="2" class="bg-white text-slate-800 font-extrabold uppercase text-center">${escapeHTML(kelasGolongan)}</td>
+                </tr>
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Partai &amp; Fase</td>
+                    <td colspan="2" class="bg-white text-slate-800 font-extrabold uppercase text-center">Partai ${escapeHTML(mb.p || '---')} • Fase ${escapeHTML(mb.fase || '---')}</td>
+                </tr>
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Statistik Teknik &amp; Sanksi</td>
+                    <td class="bg-blue-50/40 text-center font-bold text-blue-950">
+                        Pukulan: <b>${Number(sB.pukulanFreq) || 0}</b> •
+                        Tendangan: <b>${Number(sB.tendanganFreq) || 0}</b> •
+                        Jatuhan (+3): <b>${toArr(sB.jatHistory).length || Math.floor((Number(sB.jat) || 0) / 3)}</b> •
+                        Sanksi: <b>${penB.length}</b>
+                    </td>
+                    <td class="bg-red-50/40 text-center font-bold text-red-950">
+                        Pukulan: <b>${Number(sM.pukulanFreq) || 0}</b> •
+                        Tendangan: <b>${Number(sM.tendanganFreq) || 0}</b> •
+                        Jatuhan (+3): <b>${toArr(sM.jatHistory).length || Math.floor((Number(sM.jat) || 0) / 3)}</b> •
+                        Sanksi: <b>${penM.length}</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="bg-slate-50 font-black uppercase text-slate-700">Total Skor Akhir &amp; Status</td>
+                    <td class="bg-blue-100/70 text-center">
+                        <div class="text-lg sm:text-xl font-black text-blue-800">${escapeHTML(getScoreStatusText(sB, tb, isDisB))}</div>
+                        <div class="mt-1">${statusB}</div>
+                    </td>
+                    <td class="bg-red-100/70 text-center">
+                        <div class="text-lg sm:text-xl font-black text-red-800">${escapeHTML(getScoreStatusText(sM, tm, isDisM))}</div>
+                        <div class="mt-1">${statusM}</div>
+                    </td>
+                </tr>
+            `;
+
+            // 2. RENDER TABEL TIAP JURI DAN BABAK
+            const hasHistB = hasHistoryItems(sB);
+            const hasHistM = hasHistoryItems(sM);
+
+            const renderCellChips = (juriNum, babakNum, sudut, fallbackScore, cornerHasHistory) => {
+                const cellLogs = logs.filter(l => l.juri === juriNum && l.babak === babakNum && l.sudut === sudut);
+                const validSumFromLogs = cellLogs.filter(l => l.sah).reduce((acc, l) => acc + l.poin, 0);
+                const displayTotal = cornerHasHistory ? validSumFromLogs : fallbackScore;
+
+                const chipsHtml = cellLogs.map(l => {
+                    if (l.sah) {
+                        const cls = sudut === 'biru' ? 'poin-sah-biru' : 'poin-sah-merah';
+                        return `<span class="${cls} text-[9px]" title="SAH • ${formatTimestampMs(l.ts)}">+${l.poin}</span>`;
+                    } else if (l.pending) {
+                        return `<span class="poin-pending text-[9px]" title="MENUNGGU KONFIRMASI (<1.5s) • ${formatTimestampMs(l.ts)}">+${l.poin}</span>`;
+                    } else {
+                        return `<span class="poin-tidak-sah text-[9px]" title="TIDAK SAH / DICORET • ${formatTimestampMs(l.ts)}">+${l.poin}</span>`;
+                    }
+                }).join(' ');
+
+                const totalColor = sudut === 'biru' ? 'text-blue-800' : 'text-red-800';
+                return `
+                    <div class="font-black text-xs ${totalColor}">${displayTotal}</div>
+                    ${chipsHtml ? `<div class="flex flex-wrap justify-center gap-1 mt-1">${chipsHtml}</div>` : ''}
+                `;
+            };
+
+            let juriRowsHtml = '';
+            const roundMatrixB = [[], [], []];
+            const roundMatrixM = [[], [], []];
+
+            ['j1', 'j2', 'j3'].forEach((jk, idx) => {
+                const jNum = idx + 1;
+                const arrB = toArr(sB.juri?.[jk]);
+                const arrM = toArr(sM.juri?.[jk]);
+                const bR = [Number(arrB[0]) || 0, Number(arrB[1]) || 0, Number(arrB[2]) || 0];
+                const mR = [Number(arrM[0]) || 0, Number(arrM[1]) || 0, Number(arrM[2]) || 0];
+
+                for (let r = 0; r < 3; r++) {
+                    roundMatrixB[r].push(bR[r]);
+                    roundMatrixM[r].push(mR[r]);
+                }
+
+                const totB = hasHistB
+                    ? logs.filter(l => l.juri === jNum && l.sudut === 'biru' && l.sah).reduce((a, b) => a + b.poin, 0)
+                    : (bR[0] + bR[1] + bR[2]);
+                const totM = hasHistM
+                    ? logs.filter(l => l.juri === jNum && l.sudut === 'merah' && l.sah).reduce((a, b) => a + b.poin, 0)
+                    : (mR[0] + mR[1] + mR[2]);
+
+                juriRowsHtml += `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="bg-slate-100 font-black uppercase text-slate-800">Juri ${jNum}</td>
+                        <td class="bg-blue-50/40 align-top">${renderCellChips(jNum, 1, 'biru', bR[0], hasHistB)}</td>
+                        <td class="bg-red-50/40 align-top">${renderCellChips(jNum, 1, 'merah', mR[0], hasHistM)}</td>
+                        <td class="bg-blue-50/40 align-top">${renderCellChips(jNum, 2, 'biru', bR[1], hasHistB)}</td>
+                        <td class="bg-red-50/40 align-top">${renderCellChips(jNum, 2, 'merah', mR[1], hasHistM)}</td>
+                        <td class="bg-blue-50/40 align-top">${renderCellChips(jNum, 3, 'biru', bR[2], hasHistB)}</td>
+                        <td class="bg-red-50/40 align-top">${renderCellChips(jNum, 3, 'merah', mR[2], hasHistM)}</td>
+                        <td class="bg-blue-100/80 font-black text-sm text-blue-900">${totB}</td>
+                        <td class="bg-red-100/80 font-black text-sm text-red-900">${totM}</td>
+                    </tr>
+                `;
+            });
+
+            const medRoundB = roundMatrixB.map(arr => [...arr].sort((a, b) => a - b)[1] || 0);
+            const medRoundM = roundMatrixM.map(arr => [...arr].sort((a, b) => a - b)[1] || 0);
+            const jTotB = ['j1', 'j2', 'j3'].map(jk => toArr(sB.juri?.[jk]).reduce((a, b) => a + (Number(b) || 0), 0)).sort((a, b) => a - b)[1] || 0;
+            const jTotM = ['j1', 'j2', 'j3'].map(jk => toArr(sM.juri?.[jk]).reduce((a, b) => a + (Number(b) || 0), 0)).sort((a, b) => a - b)[1] || 0;
+
+            juriRowsHtml += `
+                <tr class="bg-slate-900 text-white font-black text-[10px] uppercase">
+                    <td class="text-left px-2">Skor Sah Teknik (Sistem)</td>
+                    <td class="bg-blue-900/70">${medRoundB[0]}</td>
+                    <td class="bg-red-900/70">${medRoundM[0]}</td>
+                    <td class="bg-blue-900/70">${medRoundB[1]}</td>
+                    <td class="bg-red-900/70">${medRoundM[1]}</td>
+                    <td class="bg-blue-900/70">${medRoundB[2]}</td>
+                    <td class="bg-red-900/70">${medRoundM[2]}</td>
+                    <td class="bg-blue-700 text-xs">Sah: ${jTotB}</td>
+                    <td class="bg-red-700 text-xs">Sah: ${jTotM}</td>
+                </tr>
+            `;
+
+            document.getElementById('juri-babak-table-body').innerHTML = juriRowsHtml;
+
+            // 3. RENDER REKAP LOG NILAI JURI
+            const fJuri = document.getElementById('filter-juri')?.value || 'all';
+            const fBabak = document.getElementById('filter-babak')?.value || 'all';
+            const fStatus = document.getElementById('filter-status')?.value || 'all';
+
+            const filteredLogs = logs.filter(l => {
+                if (fJuri !== 'all' && String(l.juri) !== fJuri) return false;
+                if (fBabak !== 'all' && String(l.babak) !== fBabak) return false;
+                if (fStatus === 'sah' && !l.sah) return false;
+                if (fStatus === 'tidak_sah' && (l.sah || l.pending)) return false;
+                return true;
+            });
+
+            const sahBiruSum = logs.filter(l => l.sah && l.sudut === 'biru').reduce((a, b) => a + b.poin, 0);
+            const sahMerahSum = logs.filter(l => l.sah && l.sudut === 'merah').reduce((a, b) => a + b.poin, 0);
+            const tidakSahCount = logs.filter(l => !l.sah && !l.pending).length;
+
+            document.getElementById('cnt-total').innerText = logs.length;
+            document.getElementById('cnt-sah-biru').innerText = `${sahBiruSum} Poin`;
+            document.getElementById('cnt-sah-merah').innerText = `${sahMerahSum} Poin`;
+            document.getElementById('cnt-tidak-sah').innerText = `${tidakSahCount} Input`;
+
+            const logsBody = document.getElementById('rekap-juri-logs-body');
+            if (filteredLogs.length === 0) {
+                logsBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-6 text-slate-400 font-bold uppercase text-[10px]">
+                            Belum ada log input nilai juri dengan detail timestamp pada filter ini. Nilai yang ditekan dari Panel Juri akan otomatis tampil di sini beserta detail milidetik.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                logsBody.innerHTML = filteredLogs.map((l, idx) => {
+                    const isBiru = l.sudut === 'biru';
+                    const isMerah = l.sudut === 'merah';
+
+                    let cellBiru = '<span class="text-slate-300">-</span>';
+                    let cellMerah = '<span class="text-slate-300">-</span>';
+
+                    const labelPoin = `+${l.poin} (${escapeHTML(l.teknik)})`;
+
+                    if (isBiru) {
+                        cellBiru = l.sah
+                            ? `<span class="poin-sah-biru">${labelPoin}</span>`
+                            : (l.pending ? `<span class="poin-pending">${labelPoin}</span>` : `<span class="poin-tidak-sah">${labelPoin}</span>`);
+                    } else if (isMerah) {
+                        cellMerah = l.sah
+                            ? `<span class="poin-sah-merah">${labelPoin}</span>`
+                            : (l.pending ? `<span class="poin-pending">${labelPoin}</span>` : `<span class="poin-tidak-sah">${labelPoin}</span>`);
+                    }
+
+                    let statusHtml = '';
+                    if (l.sah) {
+                        statusHtml = `<span class="inline-block px-2 py-0.5 rounded font-black text-[9px] uppercase ${isBiru ? 'bg-blue-100 text-blue-800 border border-blue-300' : 'bg-red-100 text-red-800 border border-red-300'}">SAH (${isBiru ? 'BIRU' : 'MERAH'})</span>`;
+                    } else if (l.pending) {
+                        statusHtml = `<span class="inline-block px-2 py-0.5 rounded font-black text-[9px] uppercase bg-amber-100 text-amber-800 border border-amber-300">MENUNGGU (&lt;1.5s)</span>`;
+                    } else {
+                        statusHtml = `<span class="inline-block px-2 py-0.5 rounded font-black text-[9px] uppercase bg-slate-100 text-rose-600 border border-rose-200 line-through">TIDAK SAH</span>`;
+                    }
+
+                    return `
+                        <tr class="${l.sah ? 'bg-white' : (l.pending ? 'bg-amber-50/40' : 'bg-slate-50/90')} hover:bg-slate-100/70 text-center">
+                            <td class="font-bold text-slate-500">${idx + 1}</td>
+                            <td class="font-mono-ms text-[10px] font-bold text-slate-800 whitespace-nowrap">${escapeHTML(formatTimestampMs(l.ts))}</td>
+                            <td class="font-black uppercase text-slate-700">Babak ${l.babak}</td>
+                            <td class="font-black uppercase text-slate-800">Juri ${l.juri}</td>
+                            <td class="${isBiru && l.sah ? 'bg-blue-50/70' : ''}">${cellBiru}</td>
+                            <td class="${isMerah && l.sah ? 'bg-red-50/70' : ''}">${cellMerah}</td>
+                            <td>${statusHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 4. RENDER LOG PELANGGARAN, SANKSI, JATUHAN & KOREKSI MANUAL DEWAN
+            const pMap = { binaan1: '0 (Pembinaan)', binaan2: '0 (Pembinaan)', teguran1: '-1', teguran2: '-2', peringatan1: '-5', peringatan2: '-10' };
+            const combineEvents = [];
+
+            penB.forEach((p, i) => {
+                if (p) {
+                    const pk = `biru_pen_${i}_${p.round ?? ''}_${p.type ?? ''}`;
+                    const localTs = activeMatchKey ? penTimestampMap[activeMatchKey]?.[pk] : null;
+                    combineEvents.push({
+                        round: p.round ?? '-',
+                        label: String(p.type || '-').toUpperCase(),
+                        pts: pMap[p.type] || '0',
+                        ptsCls: 'text-rose-600',
+                        resolvedTs: p.ts || p.timestamp || localTs || null,
+                        s: 'SUDUT BIRU',
+                        cls: 'bg-blue-100 text-blue-800 border-blue-300'
+                    });
+                }
+            });
+            penM.forEach((p, i) => {
+                if (p) {
+                    const pk = `merah_pen_${i}_${p.round ?? ''}_${p.type ?? ''}`;
+                    const localTs = activeMatchKey ? penTimestampMap[activeMatchKey]?.[pk] : null;
+                    combineEvents.push({
+                        round: p.round ?? '-',
+                        label: String(p.type || '-').toUpperCase(),
+                        pts: pMap[p.type] || '0',
+                        ptsCls: 'text-rose-600',
+                        resolvedTs: p.ts || p.timestamp || localTs || null,
+                        s: 'SUDUT MERAH',
+                        cls: 'bg-red-100 text-red-800 border-red-300'
+                    });
+                }
+            });
+
+            toArr(sB.jatHistory).forEach((jItem, i) => {
+                if (jItem !== null && jItem !== undefined) {
+                    const rVal = typeof jItem === 'object' ? (jItem.round ?? jItem.babak ?? '-') : jItem;
+                    const jk = `biru_jat_${i}_${rVal}`;
+                    const localTs = activeMatchKey ? penTimestampMap[activeMatchKey]?.[jk] : null;
+                    const jTs = typeof jItem === 'object' ? (jItem.ts || jItem.timestamp || localTs) : localTs;
+                    combineEvents.push({
+                        round: rVal,
+                        label: 'JATUHAN SAH (DEWAN)',
+                        pts: '+3',
+                        ptsCls: 'text-blue-700',
+                        resolvedTs: jTs || null,
+                        s: 'SUDUT BIRU',
+                        cls: 'bg-blue-100 text-blue-800 border-blue-300'
+                    });
+                }
+            });
+            toArr(sM.jatHistory).forEach((jItem, i) => {
+                if (jItem !== null && jItem !== undefined) {
+                    const rVal = typeof jItem === 'object' ? (jItem.round ?? jItem.babak ?? '-') : jItem;
+                    const jk = `merah_jat_${i}_${rVal}`;
+                    const localTs = activeMatchKey ? penTimestampMap[activeMatchKey]?.[jk] : null;
+                    const jTs = typeof jItem === 'object' ? (jItem.ts || jItem.timestamp || localTs) : localTs;
+                    combineEvents.push({
+                        round: rVal,
+                        label: 'JATUHAN SAH (DEWAN)',
+                        pts: '+3',
+                        ptsCls: 'text-red-700',
+                        resolvedTs: jTs || null,
+                        s: 'SUDUT MERAH',
+                        cls: 'bg-red-100 text-red-800 border-red-300'
+                    });
+                }
+            });
+
+            dewanCorrs.forEach(c => {
+                if (!c) return;
+                const isBiru = c.sudut === 'biru';
+                combineEvents.push({
+                    round: c.round ?? '-',
+                    label: c.label || 'KOREKSI SKOR DEWAN',
+                    pts: c.delta > 0 ? `+${c.delta}` : String(c.delta),
+                    ptsCls: c.delta > 0 ? (isBiru ? 'text-blue-700' : 'text-red-700') : 'text-rose-600',
+                    resolvedTs: c.ts || null,
+                    s: isBiru ? 'SUDUT BIRU' : 'SUDUT MERAH',
+                    cls: isBiru ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-red-100 text-red-800 border-red-300'
+                });
+            });
+
+            combineEvents.sort((a, b) => (Number(a.round) || 0) - (Number(b.round) || 0) || (Number(a.resolvedTs) || 0) - (Number(b.resolvedTs) || 0));
+
+            const penBody = document.getElementById('penalty-logs-body');
+            if (combineEvents.length === 0) {
+                penBody.innerHTML = '<tr><td colspan="5" class="py-4 text-slate-400 font-bold uppercase text-[10px]">Tidak Ada Catatan Pelanggaran / Sanksi / Jatuhan / Koreksi Dewan</td></tr>';
+            } else {
+                penBody.innerHTML = combineEvents.map(ev => {
+                    const tsDisplay = ev.resolvedTs ? formatTimestampMs(ev.resolvedTs) : 'Tercatat Sistem';
+                    return `
+                        <tr>
+                            <td class="font-mono-ms text-[10px] font-bold text-slate-700">${escapeHTML(tsDisplay)}</td>
+                            <td class="font-black">Babak ${escapeHTML(ev.round)}</td>
+                            <td><span class="px-2 py-0.5 rounded border text-[9px] font-black ${ev.cls}">${ev.s}</span></td>
+                            <td class="font-extrabold uppercase text-slate-800">${escapeHTML(ev.label)}</td>
+                            <td class="font-black ${ev.ptsCls}">${escapeHTML(ev.pts)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        };
+
+        // ======================================================
+        // CATATAN RESMI KETUA PERTANDINGAN
+        // ======================================================
+        window.onOfficialNoteInput = function() {
+            const noteEl = document.getElementById('kp-official-note');
+            const printEl = document.getElementById('kp-official-note-print');
+            const statusEl = document.getElementById('kp-note-status');
+            if (!noteEl) return;
+
+            const val = noteEl.value;
+            if (printEl) printEl.innerText = val || '-';
+            if (!currentActiveMatchKey) return;
+
+            if (statusEl) statusEl.innerText = 'Menyimpan...';
+            clearTimeout(noteSaveTimer);
+            noteSaveTimer = setTimeout(() => {
+                officialNotesByMatch[currentActiveMatchKey] = val;
+                officialNotesByMatch = pruneMatchScopedMap(officialNotesByMatch, 100);
+                saveLocalJSON(LOCAL_NOTES_KEY, officialNotesByMatch);
+
+                if (savedReports[currentActiveMatchKey]) {
+                    savedReports[currentActiveMatchKey].catatanKetua = val;
+                    savedReports[currentActiveMatchKey].updatedAt = serverNow();
+                    saveLocalJSON(LOCAL_ARCHIVE_KEY, savedReports);
+                    set(ref(database, `${FOLDER_KETUA_PATH}/${currentActiveMatchKey}/catatanKetua`), val).catch(() => {});
+                }
+                if (statusEl) statusEl.innerText = 'Tersimpan Otomatis';
+            }, 350);
+        };
+
+        // ======================================================
+        // MODAL PENGATURAN KEJUARAAN & PEJABAT TTD
+        // ======================================================
+        window.openSettingsModal = function() {
+            document.getElementById('set-event-name').value = tournamentSettings.eventName || '';
+            document.getElementById('set-gelanggang').value = tournamentSettings.gelanggang || '';
+            document.getElementById('set-nama-ketua').value = tournamentSettings.namaKetua || '';
+            document.getElementById('set-nama-sekretaris').value = tournamentSettings.namaSekretaris || '';
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeSettingsModal = function() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveSettingsModal = function() {
+            tournamentSettings = {
+                eventName: document.getElementById('set-event-name').value.trim() || 'BRONZE DIGITAL SCORING • PANEL TEKNIS',
+                gelanggang: document.getElementById('set-gelanggang').value.trim() || (matCode ? `Gelanggang ${matCode}` : 'Gelanggang 1'),
+                namaKetua: document.getElementById('set-nama-ketua').value.trim(),
+                namaSekretaris: document.getElementById('set-nama-sekretaris').value.trim()
+            };
+            saveLocalJSON(LOCAL_SETTINGS_KEY, tournamentSettings);
+            applySettingsToDOM();
+            closeSettingsModal();
+            showSaveToast('Pengaturan kejuaraan & nama pejabat diperbarui.', 'Pengaturan Disimpan');
+        };
+
+        // ======================================================
+        // KONTROL FOLDER ARSIP, PAGINATION, EXPORT CSV & CETAK PDF
+        // ======================================================
+        window.openFolderModal = function() {
+            const modal = document.getElementById('folder-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderFolderList();
+        };
+
+        window.closeFolderModal = function() {
+            const modal = document.getElementById('folder-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.onSearchFolder = function() {
+            currentFolderPage = 1;
+            renderFolderList();
+        };
+
+        window.goToFolderPage = function(page) {
+            currentFolderPage = Math.max(1, Number(page) || 1);
+            renderFolderList();
+            const body = document.getElementById('folder-list-body');
+            if (body) body.scrollTop = 0;
+        };
+
+        window.loadArchivedReport = function(key) {
+            if (!savedReports[key]) return;
+            selectedArchiveKey = key;
+            closeFolderModal();
+            renderKetuaPage();
+        };
+
+        window.cetakArchivedPDF = function(key, e) {
+            if (e) e.stopPropagation();
+            if (!savedReports[key]) return;
+            selectedArchiveKey = key;
+            closeFolderModal();
+            renderKetuaPage();
+            setTimeout(() => window.print(), 250);
+        };
+
+        window.switchToLiveMode = function() {
+            selectedArchiveKey = null;
+            renderKetuaPage();
+        };
+
+        window.deleteArchivedReport = function(key, e) {
+            if (e) e.stopPropagation();
+            if (!confirm('Hapus arsip pertandingan ini dari folder Ketua Pertandingan?')) return;
+            delete savedReports[key];
+            deletedKeys[key] = serverNow();
+            saveLocalJSON(LOCAL_ARCHIVE_KEY, savedReports);
+            saveLocalJSON(LOCAL_DELETED_KEY, deletedKeys);
+            remove(ref(database, `${FOLDER_KETUA_PATH}/${key}`)).catch(() => {});
+            if (selectedArchiveKey === key) {
+                selectedArchiveKey = null;
+                renderKetuaPage();
+            }
+            updateFolderBadge();
+            renderFolderList();
+        };
+
+        window.clearAllFolder = function() {
+            if (Object.keys(savedReports).length === 0) return;
+            if (!confirm('Kosongkan seluruh arsip di folder ini?')) return;
+            const now = serverNow();
+            Object.keys(savedReports).forEach(k => { deletedKeys[k] = now; });
+            savedReports = {};
+            saveLocalJSON(LOCAL_ARCHIVE_KEY, savedReports);
+            saveLocalJSON(LOCAL_DELETED_KEY, deletedKeys);
+            remove(folderKetuaRef).catch(() => {});
+            selectedArchiveKey = null;
+            currentFolderPage = 1;
+            updateFolderBadge();
+            renderFolderList();
+            renderKetuaPage();
+        };
+
+        window.exportFolderCSV = function() {
+            const items = Object.values(savedReports).sort((a, b) => (Number(a.match?.p) || 0) - (Number(b.match?.p) || 0));
+            if (items.length === 0) {
+                alert('Folder arsip masih kosong.');
+                return;
+            }
+            const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const headers = ['Partai', 'Fase', 'Kategori', 'Kelas', 'Golongan', 'Atlet Biru', 'Kontingen Biru', 'Skor Biru', 'Atlet Merah', 'Kontingen Merah', 'Skor Merah', 'Pemenang', 'Sudut Menang', 'Catatan Ketua', 'Waktu Simpan'];
+            const rows = items.map(item => {
+                const m = item.match || {};
+                const bScore = item.hasDetail ? calculateTotalFromCorner(item.biru, m.disB) : (m.totalB || 0);
+                const mScore = item.hasDetail ? calculateTotalFromCorner(item.merah, m.disM) : (m.totalM || 0);
+                return [
+                    m.p, m.fase, m.cat, m.kelas, m.gender,
+                    m.b, m.kb, bScore,
+                    m.m, m.km, mScore,
+                    m.winner || '-', m.winnerSide || '-',
+                    item.catatanKetua || '',
+                    formatTimestampMs(item.savedAt)
+                ].map(csvEscape).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Rekap_Ketua_Pertandingan_${makeSafeKey(tournamentSettings.gelanggang)}_${dateStr}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        function renderPaginationControls(totalItems, totalPages, startIdx, endIdx) {
+            const pagContainer = document.getElementById('folder-pagination');
+            const pageInfo = document.getElementById('folder-page-info');
+            const pageButtons = document.getElementById('folder-page-buttons');
+            if (!pagContainer || !pageInfo || !pageButtons) return;
+
+            if (totalItems === 0) {
+                pagContainer.classList.add('hidden');
+                pagContainer.classList.remove('flex');
+                return;
+            }
+
+            pagContainer.classList.remove('hidden');
+            pagContainer.classList.add('flex');
+            pageInfo.innerText = `No. ${startIdx + 1}–${endIdx} dari ${totalItems} Data (Hal ${currentFolderPage}/${totalPages})`;
+
+            let btnsHtml = '';
+            const prevDisabled = currentFolderPage <= 1;
+            btnsHtml += `
+                <button type="button" ${prevDisabled ? 'disabled' : `onclick="goToFolderPage(${currentFolderPage - 1})"`}
+                    class="px-2 py-1 rounded-lg text-[9px] font-black uppercase border transition ${prevDisabled ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-slate-200 text-slate-700 border-slate-300 cursor-pointer'}">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+
+            const pages = [];
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || (p >= currentFolderPage - 1 && p <= currentFolderPage + 1)) {
+                    pages.push(p);
+                } else if (pages[pages.length - 1] !== '...') {
+                    pages.push('...');
+                }
+            }
+
+            pages.forEach(p => {
+                if (p === '...') {
+                    btnsHtml += `<span class="px-1 text-[10px] font-bold text-slate-400">...</span>`;
+                } else if (p === currentFolderPage) {
+                    btnsHtml += `<button type="button" class="min-w-[26px] h-[26px] px-1.5 rounded-lg text-[10px] font-black bg-teal-600 text-white border border-teal-600 shadow-sm">${p}</button>`;
+                } else {
+                    btnsHtml += `<button type="button" onclick="goToFolderPage(${p})" class="min-w-[26px] h-[26px] px-1.5 rounded-lg text-[10px] font-black bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 cursor-pointer transition">${p}</button>`;
+                }
+            });
+
+            const nextDisabled = currentFolderPage >= totalPages;
+            btnsHtml += `
+                <button type="button" ${nextDisabled ? 'disabled' : `onclick="goToFolderPage(${currentFolderPage + 1})"`}
+                    class="px-2 py-1 rounded-lg text-[9px] font-black uppercase border transition ${nextDisabled ? 'bg-slate-200 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white hover:bg-slate-200 text-slate-700 border-slate-300 cursor-pointer'}">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+
+            pageButtons.innerHTML = btnsHtml;
+        }
+
+        window.renderFolderList = function() {
+            const body = document.getElementById('folder-list-body');
+            const searchEl = document.getElementById('folder-search');
+            const keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+            const items = Object.values(savedReports).sort((a, b) => {
+                const timeDiff = (Number(b.savedAt) || 0) - (Number(a.savedAt) || 0);
+                if (timeDiff !== 0) return timeDiff;
+                return (Number(b.match?.p) || 0) - (Number(a.match?.p) || 0);
+            }).filter(item => {
+                if (!keyword) return true;
+                const m = item.match || {};
+                const pool = `${m.p} ${m.fase} ${m.cat} ${m.kelas} ${m.gender} ${m.b} ${m.kb} ${m.m} ${m.km}`.toLowerCase();
+                return pool.includes(keyword);
+            });
+
+            if (items.length === 0) {
+                renderPaginationControls(0, 1, 0, 0);
+                body.innerHTML = `
+                    <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400">
+                        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+                            <i class="fas fa-folder-open text-2xl text-amber-400"></i>
+                        </div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">Belum ada data tersimpan di folder</p>
+                        <p class="text-[9px] font-semibold mt-1">Saat tombol Simpan atau Finish diklik dari Operator maupun Dewan, data otomatis tersimpan di sini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const totalItems = items.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / FOLDER_PAGE_SIZE));
+            if (currentFolderPage > totalPages) currentFolderPage = totalPages;
+            if (currentFolderPage < 1) currentFolderPage = 1;
+
+            const startIdx = (currentFolderPage - 1) * FOLDER_PAGE_SIZE;
+            const endIdx = Math.min(startIdx + FOLDER_PAGE_SIZE, totalItems);
+            const pagedItems = items.slice(startIdx, endIdx);
+
+            renderPaginationControls(totalItems, totalPages, startIdx, endIdx);
+
+            body.innerHTML = pagedItems.map((item, idx) => {
+                const nomorUrut = startIdx + idx + 1;
+                const m = item.match || {};
+                const isSelected = selectedArchiveKey === item.key;
+                const bScore = item.hasDetail ? calculateTotalFromCorner(item.biru, m.disB) : (m.totalB || 0);
+                const mScore = item.hasDetail ? calculateTotalFromCorner(item.merah, m.disM) : (m.totalM || 0);
+                const winB = m.winnerSide === 'biru';
+                const winM = m.winnerSide === 'merah';
+                const savedTimeMs = formatTimestampMs(item.savedAt || Date.now());
+                const safeAttrKey = escapeHTML(item.key);
+
+                return `
+                    <div data-folder-key="${safeAttrKey}" class="folder-item-card bg-white rounded-xl border-2 ${isSelected ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-slate-200 hover:border-amber-400'} p-3 shadow-sm transition cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                                <span class="bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase">No. ${nomorUrut}</span>
+                                <span class="bg-slate-800 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase">Partai ${escapeHTML(m.p)}</span>
+                                <span class="text-[9px] font-extrabold text-slate-600 uppercase truncate">${escapeHTML(m.fase)} • ${escapeHTML(m.kelas)} ${escapeHTML(m.cat)} ${escapeHTML(m.gender)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-mono-ms text-[8px] font-bold text-slate-400 hidden sm:inline">${escapeHTML(savedTimeMs)}</span>
+                                <button type="button" data-action="pdf" data-folder-key="${safeAttrKey}" title="Cetak PDF" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-[9px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm transition cursor-pointer">
+                                    <i class="fas fa-print text-[10px]"></i>
+                                    <span>PDF</span>
+                                </button>
+                                <button type="button" data-action="delete" data-folder-key="${safeAttrKey}" title="Hapus" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition cursor-pointer">
+                                    <i class="fas fa-trash text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-2 min-w-0">
+                                <div class="text-[10px] font-black text-blue-800 uppercase truncate">
+                                    ${winB ? '<i class="fas fa-crown text-amber-500 mr-1"></i>' : ''}${escapeHTML(m.b)}
+                                </div>
+                                <div class="text-[8px] font-bold text-blue-500 uppercase truncate">${escapeHTML(m.kb)}</div>
+                            </div>
+
+                            <div class="flex items-center gap-1 font-black text-xs shrink-0">
+                                <span class="bg-blue-600 text-white px-2 py-1 rounded min-w-[26px] text-center">${escapeHTML(bScore)}</span>
+                                <span class="text-slate-300">-</span>
+                                <span class="bg-red-600 text-white px-2 py-1 rounded min-w-[26px] text-center">${escapeHTML(mScore)}</span>
+                            </div>
+
+                            <div class="bg-red-50 border border-red-200 rounded-lg p-2 min-w-0 text-right">
+                                <div class="text-[10px] font-black text-red-800 uppercase truncate">
+                                    ${escapeHTML(m.m)}${winM ? '<i class="fas fa-crown text-amber-500 ml-1"></i>' : ''}
+                                </div>
+                                <div class="text-[8px] font-bold text-red-500 uppercase truncate">${escapeHTML(m.km)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        document.getElementById('folder-list-body')?.addEventListener('click', (e) => {
+            const actionBtn = e.target.closest('button[data-action]');
+            if (actionBtn) {
+                const key = actionBtn.getAttribute('data-folder-key');
+                const action = actionBtn.getAttribute('data-action');
+                if (action === 'pdf') window.cetakArchivedPDF(key, e);
+                else if (action === 'delete') window.deleteArchivedReport(key, e);
+                return;
+            }
+            const card = e.target.closest('.folder-item-card[data-folder-key]');
+            if (card) {
+                const key = card.getAttribute('data-folder-key');
+                window.loadArchivedReport(key);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeFolderModal();
+                closeSettingsModal();
+            }
+        });
+
+        window.cetakPDF = function() {
+            const noteEl = document.getElementById('kp-official-note');
+            const printEl = document.getElementById('kp-official-note-print');
+            if (noteEl && printEl) printEl.innerText = noteEl.value || '-';
+            window.print();
+        };
+
+        function mergeRemoteFolder(snapshot) {
+            if (!snapshot.exists()) return;
+            const remoteFolder = snapshot.val() || {};
+            let changed = false;
+            Object.keys(remoteFolder).forEach(k => {
+                const remoteItem = remoteFolder[k];
+                if (!remoteItem) return;
+
+                const delTs = Number(deletedKeys[k]) || 0;
+                if (delTs > 0 && (Number(remoteItem.updatedAt) || 0) <= delTs) {
+                    return;
+                }
+
+                const localItem = savedReports[k];
+                if (!localItem || (remoteItem.hasDetail && !localItem.hasDetail) || (Number(remoteItem.updatedAt) || 0) > (Number(localItem.updatedAt) || 0)) {
+                    savedReports[k] = {
+                        ...remoteItem,
+                        key: remoteItem.key || k,
+                        biru: cloneCorner(remoteItem.biru),
+                        merah: cloneCorner(remoteItem.merah),
+                        logs: toArr(remoteItem.logs),
+                        dewanCorrections: toArr(remoteItem.dewanCorrections)
+                    };
+                    changed = true;
+                }
+            });
+            if (changed) {
+                saveLocalJSON(LOCAL_ARCHIVE_KEY, savedReports);
+                updateFolderBadge();
+                if (!document.getElementById('folder-modal').classList.contains('hidden')) {
+                    renderFolderList();
+                }
+                if (selectedArchiveKey) {
+                    renderKetuaPage();
+                }
+            }
+        }
+
+        // Render awal
+        applySettingsToDOM();
+        updateFolderBadge();
+        renderKetuaPage();
+
+        onValue(serverOffsetRef, (snap) => {
+            serverTimeOffset = snap.val() || 0;
+        });
+
+        onValue(connectedRef, (snap) => {
+            isFirebaseConnected = Boolean(snap.val());
+            if (!isFirebaseConnected) {
+                setConnectionStatus('offline', 'Terputus (Offline / Reconnecting)');
+            } else {
+                const bIdx = getActiveIdx(window.state);
+                const isLive = Number(window.state?.bertandingIdx) >= 0 && getMatchAt(window.state?.matches, bIdx);
+                setConnectionStatus('online', isLive ? 'Online Realtime (Berlangsung)' : 'Online Realtime (Siap)');
+            }
+        });
+
+        onValue(folderKetuaRef, mergeRemoteFolder);
+        onValue(folderLaporanRef, mergeRemoteFolder);
+
+        onValue(juriLogsDbRef, (snapshot) => {
+            if (snapshot.exists()) {
+                externalJuriLogs = flattenExternalLogs(snapshot.val());
+            } else {
+                externalJuriLogs = [];
+            }
+            if (!selectedArchiveKey) renderKetuaPage();
+        });
+
+        onValue(dbRef, (snapshot) => {
+            if (snapshot.exists()) {
+                const nextState = snapshot.val();
+                trackLiveDelta(prevSnapshotState, nextState);
+                prevSnapshotState = structuredClone(nextState);
+                window.state = nextState;
+
+                processAutoFolderArchive(window.state);
+
+                const bIdx = getActiveIdx(window.state);
+                const isLive = Number(window.state.bertandingIdx) >= 0 && Boolean(getMatchAt(window.state.matches, bIdx));
+                if (isFirebaseConnected) {
+                    setConnectionStatus('online', isLive ? 'Online Realtime (Berlangsung)' : 'Online Realtime (Siap)');
+                }
+                if (!selectedArchiveKey) {
+                    renderKetuaPage();
+                }
+            } else {
+                window.state = structuredClone(EMPTY_STATE);
+                setConnectionStatus(isFirebaseConnected ? 'waiting' : 'offline', isFirebaseConnected ? 'Menunggu Data Pertandingan' : 'Terputus (Offline)');
+                if (!selectedArchiveKey) {
+                    renderKetuaPage();
+                }
+            }
+        }, (error) => {
+            console.error(error);
+            setConnectionStatus('offline', 'Gagal Terhubung ke Server');
+            if (!selectedArchiveKey) {
+                renderKetuaPage();
+            }
+        });
+    </script>
+</body>
+</html>
